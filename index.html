@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="LifesFood Factory Director Intelligence Dashboard — Real-time KPI, OEE, production line status and AI-powered automation via OpenClaw.">
+<meta name="theme-color" content="#030b09">
+<title>LifesFood · Factory Director · Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #030b09;
+  --s1:    #071210;
+  --s2:    #0b1a17;
+  --s3:    #0f201c;
+  --bd:    #142e28;
+  --bd2:   #1c3d35;
+
+  --jade:  #00e5a8;
+  --jade2: #00ffbb;
+  --jdim:  rgba(0,229,168,.07);
+  --jglow: rgba(0,229,168,.35);
+  --jglow2:rgba(0,229,168,.12);
+
+  --cyan:  #00d4ff;
+  --cdim:  rgba(0,212,255,.07);
+  --cglow: rgba(0,212,255,.3);
+
+  --red:   #ff2d55;
+  --rdim:  rgba(255,45,85,.08);
+  --rglow: rgba(255,45,85,.3);
+
+  --amber: #ffb020;
+  --adim:  rgba(255,176,32,.08);
+
+  --blue:  #4d9eff;
+  --bdim2: rgba(77,158,255,.08);
+
+  --violet:#a855f7;
+  --vdim:  rgba(168,85,247,.08);
+  --vglow: rgba(168,85,247,.3);
+
+  --text:  #e8f8f3;
+  --t2:    #5a9e8e;
+  --t3:    #234840;
+
+  --mono:  'IBM Plex Mono', monospace;
+  --sans:  'Outfit', sans-serif;
+  --head:  'Syne', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:14px;}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);
+  min-height:100vh;overflow-x:hidden;padding-bottom:76px;
+}
+
+/* ── AMBIENT BACKGROUND ── */
+.bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg-orb1{
+  position:absolute;top:-20%;left:50%;transform:translateX(-50%);
+  width:800px;height:500px;
+  background:radial-gradient(ellipse,rgba(0,229,168,.07) 0%,transparent 65%);
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.bg-orb2{
+  position:absolute;bottom:-10%;right:-10%;
+  width:500px;height:500px;
+  background:radial-gradient(ellipse,rgba(168,85,247,.04) 0%,transparent 60%);
+  animation:orbFloat 11s ease-in-out infinite reverse;
+}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,168,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,168,.02) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.bg-scan{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    0deg,transparent,transparent 2px,
+    rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px
+  );pointer-events:none;
+}
+@keyframes orbFloat{
+  0%,100%{transform:translateX(-50%) translateY(0) scale(1);}
+  50%{transform:translateX(-50%) translateY(-30px) scale(1.05);}
+}
+
+.z1{position:relative;z-index:1;}
+
+/* ── HERO FLASH — 3s INTRO ── */
+.hero-flash{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  animation:heroFade 0.4s ease 2.4s forwards;
+  pointer-events:none;
+}
+@keyframes heroFade{to{opacity:0;visibility:hidden;}}
+.hf-logo{
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--jade),var(--cyan));
+  border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:26px;font-weight:800;color:#030b09;
+  box-shadow:0 0 60px var(--jglow),0 0 120px var(--jglow2);
+  animation:logoPop .5s cubic-bezier(0.34,1.56,0.64,1) .2s both;
+}
+@keyframes logoPop{from{transform:scale(0.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.hf-name{
+  font-family:var(--head);font-size:28px;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--jade),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:fadeUp .5s ease .5s both;
+}
+.hf-sub{
+  font-family:var(--mono);font-size:10px;color:var(--t2);letter-spacing:.25em;text-transform:uppercase;
+  animation:fadeUp .5s ease .7s both;
+}
+.hf-bars{display:flex;gap:4px;animation:fadeUp .5s ease .9s both;}
+.hf-bar{width:3px;border-radius:3px;background:var(--jade);animation:barPulse 1s ease-in-out infinite;}
+.hf-bar:nth-child(1){height:12px;animation-delay:0s;}
+.hf-bar:nth-child(2){height:22px;animation-delay:.1s;}
+.hf-bar:nth-child(3){height:18px;animation-delay:.2s;}
+.hf-bar:nth-child(4){height:28px;animation-delay:.3s;}
+.hf-bar:nth-child(5){height:14px;animation-delay:.4s;}
+.hf-bar:nth-child(6){height:20px;animation-delay:.5s;}
+@keyframes barPulse{0%,100%{opacity:.4;transform:scaleY(1);}50%{opacity:1;transform:scaleY(1.3);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HEADER ── */
+.hdr{
+  position:sticky;top:0;z-index:200;
+  background:rgba(3,11,9,.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--bd);
+}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;}
+.brand{display:flex;align-items:center;gap:10px;}
+.logo-wrap{position:relative;width:36px;height:36px;flex-shrink:0;}
+.logo-ring{
+  position:absolute;inset:0;border:1.5px solid var(--jade);border-radius:10px;
+  animation:ringPulse 2.5s ease-in-out infinite;
+}
+@keyframes ringPulse{
+  0%,100%{opacity:.5;box-shadow:0 0 0 0 var(--jglow2);}
+  50%{opacity:1;box-shadow:0 0 0 4px transparent;}
+}
+.logo-core{
+  position:absolute;inset:4px;
+  background:linear-gradient(135deg,var(--jade),var(--cyan));
+  border-radius:7px;display:flex;align-items:center;justify-content:center;
+}
+.logo-lbl{font-family:var(--head);font-size:11px;font-weight:800;color:#030b09;}
+.brand-name{font-family:var(--head);font-size:18px;font-weight:800;color:var(--jade2);line-height:1;letter-spacing:-.02em;}
+.brand-role{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.live-badge{
+  display:flex;align-items:center;gap:5px;
+  background:var(--jdim);border:1px solid rgba(0,229,168,.2);
+  padding:4px 10px;border-radius:20px;
+}
+.live-dot{width:5px;height:5px;background:var(--jade);border-radius:50%;animation:blink 1.6s ease-in-out infinite;box-shadow:0 0 6px var(--jade);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.live-txt{font-family:var(--mono);font-size:8px;color:var(--jade);letter-spacing:.12em;}
+.clock-box{text-align:right;}
+.clock-t{font-family:var(--mono);font-size:19px;color:var(--text);letter-spacing:.03em;line-height:1;}
+.clock-d{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.1em;margin-top:2px;}
+
+.tabbar{display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--bd);padding:0 2px;touch-action:pan-x;overscroll-behavior-x:contain;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tb{
+  flex-shrink:0;padding:10px 15px;
+  font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;
+}
+.tb:hover{color:var(--t2);}
+.tb.active{color:var(--jade);border-bottom-color:var(--jade);}
+.tb.oc-tab.active{color:var(--violet);border-bottom-color:var(--violet);}
+.tb.sr-tab.active{color:var(--jade2);border-bottom-color:var(--jade2);font-weight:700;}
+
+/* ── SUMMARY REPORT ── */
+.sr-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(0,229,168,.06) 0%,rgba(0,212,255,.04) 50%,rgba(0,0,0,0) 100%);
+  border:1px solid rgba(0,229,168,.15);border-radius:20px;
+  padding:22px 18px 18px;margin-bottom:14px;
+}
+.sr-hero::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--jade),var(--cyan),transparent);
+}
+.sr-hero-label{
+  font-family:var(--mono);font-size:8px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--jade);margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.sr-hero-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,229,168,.3),transparent);}
+.sr-date-stamp{
+  font-family:var(--mono);font-size:9px;color:var(--t2);letter-spacing:.1em;
+  margin-bottom:16px;
+}
+.sr-verdict{
+  font-family:var(--head);font-size:26px;font-weight:800;line-height:1.15;
+  letter-spacing:-.02em;color:var(--text);margin-bottom:6px;
+}
+.sr-verdict span{color:var(--jade2);}
+.sr-verdict-sub{font-size:12px;color:var(--t2);line-height:1.5;font-weight:300;}
+.sr-score-row{
+  display:flex;align-items:center;gap:10px;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--bd);
+}
+.sr-score-big{
+  font-family:var(--head);font-size:52px;font-weight:800;line-height:1;
+  color:var(--amber);letter-spacing:-.04em;
+  text-shadow:0 0 40px rgba(255,176,32,.3);
+}
+.sr-score-meta{flex:1;}
+.sr-score-label{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.18em;text-transform:uppercase;margin-bottom:4px;}
+.sr-score-bar{height:4px;background:var(--bd);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.sr-score-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--amber),var(--jade));transition:width 2s cubic-bezier(.4,0,.2,1);}
+.sr-score-note{font-size:10px;color:var(--amber);font-family:var(--mono);}
+
+/* KPI STRIP */
+.sr-kpi-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
+}
+.sr-kpi{
+  background:var(--s1);border:1px solid var(--bd);border-radius:14px;
+  padding:13px 12px 11px;position:relative;overflow:hidden;text-align:center;
+  transition:all .25s;
+}
+.sr-kpi:hover{border-color:var(--bd2);transform:translateY(-2px);}
+.sr-kpi::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+}
+.sr-kpi.ok::after{background:var(--jade);}
+.sr-kpi.warn::after{background:var(--amber);}
+.sr-kpi.bad::after{background:var(--red);}
+.sr-kpi-val{
+  font-family:var(--head);font-size:28px;font-weight:800;line-height:1;
+  letter-spacing:-.03em;margin-bottom:3px;
+}
+.sr-kpi.ok .sr-kpi-val{color:var(--jade2);}
+.sr-kpi.warn .sr-kpi-val{color:var(--amber);}
+.sr-kpi.bad .sr-kpi-val{color:var(--red);}
+.sr-kpi-name{font-family:var(--mono);font-size:7.5px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;}
+.sr-kpi-delta{font-family:var(--mono);font-size:8px;font-weight:700;}
+.sr-kpi.ok .sr-kpi-delta{color:var(--jade);}
+.sr-kpi.warn .sr-kpi-delta{color:var(--amber);}
+.sr-kpi.bad .sr-kpi-delta{color:var(--red);}
+
+/* DECISION BLOCK */
+.sr-section-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.sr-section-num{
+  width:22px;height:22px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:11px;font-weight:800;flex-shrink:0;
+}
+.sr-section-num.red{background:var(--rdim);border:1px solid rgba(255,45,85,.25);color:var(--red);}
+.sr-section-num.amber{background:var(--adim);border:1px solid rgba(255,176,32,.25);color:var(--amber);}
+.sr-section-num.jade{background:var(--jdim);border:1px solid rgba(0,229,168,.25);color:var(--jade);}
+.sr-section-num.blue{background:var(--bdim2);border:1px solid rgba(77,158,255,.25);color:var(--blue);}
+.sr-section-title{
+  font-family:var(--head);font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--text);
+}
+
+.sr-action{
+  border-radius:14px;padding:14px 16px;margin-bottom:10px;
+  border:1px solid;position:relative;overflow:hidden;
+}
+.sr-action.critical{
+  background:linear-gradient(135deg,rgba(255,45,85,.08),rgba(255,45,85,.03));
+  border-color:rgba(255,45,85,.25);
+}
+.sr-action.warning{
+  background:linear-gradient(135deg,rgba(255,176,32,.07),rgba(255,176,32,.02));
+  border-color:rgba(255,176,32,.22);
+}
+.sr-action.good{
+  background:linear-gradient(135deg,rgba(0,229,168,.07),rgba(0,229,168,.02));
+  border-color:rgba(0,229,168,.2);
+}
+.sr-action.info{
+  background:linear-gradient(135deg,rgba(77,158,255,.07),rgba(77,158,255,.02));
+  border-color:rgba(77,158,255,.2);
+}
+.sr-action-tag{
+  font-family:var(--mono);font-size:7.5px;letter-spacing:.2em;font-weight:700;
+  text-transform:uppercase;margin-bottom:5px;display:flex;align-items:center;gap:6px;
+}
+.sr-action.critical .sr-action-tag{color:var(--red);}
+.sr-action.warning .sr-action-tag{color:var(--amber);}
+.sr-action.good .sr-action-tag{color:var(--jade);}
+.sr-action.info .sr-action-tag{color:var(--blue);}
+.sr-action-title{font-size:13px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:4px;}
+.sr-action-body{font-size:11px;color:var(--t2);line-height:1.6;}
+.sr-action-time{
+  display:inline-block;margin-top:7px;
+  font-family:var(--mono);font-size:8px;font-weight:700;
+  padding:2px 8px;border-radius:4px;
+}
+.sr-action.critical .sr-action-time{color:var(--red);background:var(--rdim);}
+.sr-action.warning .sr-action-time{color:var(--amber);background:var(--adim);}
+.sr-action.good .sr-action-time{color:var(--jade);background:var(--jdim);}
+.sr-action.info .sr-action-time{color:var(--blue);background:var(--bdim2);}
+
+/* MINI LINE CHART IN SUMMARY */
+.sr-sparkline-wrap{
+  background:var(--s1);border:1px solid var(--bd);border-radius:14px;
+  padding:14px;margin-bottom:14px;
+}
+.sr-spark-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sr-spark-title{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--t2);}
+
+/* FORECAST BLOCK */
+.sr-forecast{
+  background:linear-gradient(135deg,rgba(0,229,168,.05),rgba(0,212,255,.03));
+  border:1px solid rgba(0,229,168,.18);border-radius:16px;
+  padding:16px;margin-bottom:14px;position:relative;overflow:hidden;
+}
+.sr-forecast::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:120px;height:120px;
+  background:radial-gradient(circle,rgba(0,229,168,.08),transparent 70%);
+}
+.sr-forecast-label{font-family:var(--mono);font-size:8px;color:var(--jade);letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px;}
+.sr-forecast-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.sr-forecast-item{}
+.sr-forecast-val{font-family:var(--head);font-size:22px;font-weight:800;color:var(--jade2);letter-spacing:-.02em;line-height:1;}
+.sr-forecast-lbl{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.1em;margin-top:3px;}
+.sr-forecast-cond{
+  margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);
+  font-size:11px;color:var(--t2);line-height:1.5;
+}
+.sr-forecast-cond strong{color:var(--jade);}
+
+/* LINE HEALTH STRIP */
+.sr-lines{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;}
+.sr-line{
+  background:var(--s2);border:1px solid var(--bd);border-radius:12px;
+  padding:10px 8px;text-align:center;position:relative;overflow:hidden;
+}
+.sr-line::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sr-line.run::before{background:var(--jade);}
+.sr-line.warn::before{background:var(--amber);}
+.sr-line.stop::before{background:var(--red);animation:blink 1s step-start infinite;}
+.sr-line-name{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.sr-line-oee{font-family:var(--head);font-size:20px;font-weight:800;line-height:1;letter-spacing:-.02em;}
+.sr-line.run .sr-line-oee{color:var(--jade2);}
+.sr-line.warn .sr-line-oee{color:var(--amber);}
+.sr-line.stop .sr-line-oee{color:var(--red);}
+.sr-line-status{font-family:var(--mono);font-size:7px;margin-top:3px;font-weight:700;}
+.sr-line.run .sr-line-status{color:var(--jade);}
+.sr-line.warn .sr-line-status{color:var(--amber);}
+.sr-line.stop .sr-line-status{color:var(--red);}
+
+/* AI SIGNAL */
+.sr-ai{
+  background:linear-gradient(135deg,rgba(168,85,247,.07),rgba(168,85,247,.02));
+  border:1px solid rgba(168,85,247,.2);border-radius:16px;
+  padding:14px 16px;margin-bottom:14px;
+}
+.sr-ai-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.sr-ai-icon{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--violet),#7c3aed);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  box-shadow:0 0 12px var(--vglow);
+}
+.sr-ai-name{font-family:var(--mono);font-size:8.5px;color:var(--violet);letter-spacing:.15em;text-transform:uppercase;}
+.sr-ai-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:8px 0;border-bottom:1px solid rgba(168,85,247,.08);
+}
+.sr-ai-item:last-child{border-bottom:none;padding-bottom:0;}
+.sr-ai-dot{width:5px;height:5px;border-radius:50%;background:var(--violet);flex-shrink:0;margin-top:5px;box-shadow:0 0 4px var(--violet);}
+.sr-ai-txt{font-size:11px;color:var(--t2);line-height:1.5;}
+.sr-ai-txt strong{color:var(--text);}
+
+/* BOTTOM STAMP */
+.sr-stamp{
+  text-align:center;padding:16px 0 4px;
+  font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.2em;
+}
+.tb-dot{display:inline-block;width:5px;height:5px;background:var(--red);border-radius:50%;margin-left:4px;vertical-align:middle;animation:blink .7s step-start infinite;box-shadow:0 0 5px var(--red);}
+
+.hf-logo,.bg-orb1,.bg-orb2{will-change:transform;}
+.kbar-fill,.prog-fill,.lgfill,.sr-score-fill{will-change:width;}
+
+.view{display:none;padding:14px;animation:fadeIn .25s ease;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SECTION LABEL ── */
+.sec{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sec-lbl{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--bd) 0%,transparent 100%);}
+
+/* ── CARD ── */
+.card{
+  background:var(--s1);
+  border:1px solid var(--bd);
+  border-radius:16px;overflow:hidden;margin-bottom:12px;
+  transition:border-color .3s;
+}
+.card:hover{border-color:var(--bd2);}
+.card.oc-card{border-color:rgba(168,85,247,.18);background:linear-gradient(150deg,rgba(168,85,247,.04),var(--s1) 55%);}
+.card-hdr{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--t2);}
+.card-body{padding:12px 14px;}
+
+/* ── BADGE ── */
+.badge{font-family:var(--mono);font-size:8px;padding:2px 9px;border-radius:4px;border:1px solid;letter-spacing:.06em;font-weight:600;}
+.badge.g{color:var(--jade);border-color:rgba(0,229,168,.2);background:var(--jdim);}
+.badge.r{color:var(--red);border-color:rgba(255,45,85,.2);background:var(--rdim);}
+.badge.a{color:var(--amber);border-color:rgba(255,176,32,.2);background:var(--adim);}
+.badge.b{color:var(--blue);border-color:rgba(77,158,255,.2);background:var(--bdim2);}
+.badge.c{color:var(--cyan);border-color:rgba(0,212,255,.2);background:var(--cdim);}
+.badge.v{color:var(--violet);border-color:rgba(168,85,247,.2);background:var(--vdim);}
+
+/* ── ALERT ── */
+.alert-box{
+  background:var(--rdim);border:1px solid rgba(255,45,85,.22);border-left:3px solid var(--red);
+  border-radius:12px;padding:11px 14px;margin-bottom:14px;position:relative;
+  animation:alertPulse 3s ease-in-out infinite;
+}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 0 0 transparent;}50%{box-shadow:0 0 12px rgba(255,45,85,.15);}}
+.alert-close{position:absolute;top:8px;right:10px;font-size:14px;color:var(--t3);cursor:pointer;padding:4px;}
+
+/* ── KPI BLOCKS ── */
+.kgrid{display:grid;gap:10px;}
+.kgrid.c2{grid-template-columns:1fr 1fr;}
+.kblock{
+  background:var(--s2);border:1px solid var(--bd);border-radius:14px;
+  padding:14px 14px 12px;position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.kblock:hover{border-color:var(--bd2);transform:translateY(-1px);}
+.kblock::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0;}
+.kblock.g::before{background:linear-gradient(90deg,var(--jade),var(--cyan));}
+.kblock.a::before{background:var(--amber);}
+.kblock.r::before{background:var(--red);}
+.kblock.b::before{background:var(--blue);}
+.kblock.c::before{background:var(--cyan);}
+.kblock.v::before{background:var(--violet);}
+.kblock.g{background:linear-gradient(150deg,rgba(0,229,168,.07),var(--s2) 65%);}
+.kblock.a{background:linear-gradient(150deg,rgba(255,176,32,.06),var(--s2) 65%);}
+.kblock.r{background:linear-gradient(150deg,rgba(255,45,85,.07),var(--s2) 65%);}
+.kblock.b{background:linear-gradient(150deg,rgba(77,158,255,.06),var(--s2) 65%);}
+.kblock.c{background:linear-gradient(150deg,rgba(0,212,255,.06),var(--s2) 65%);}
+.kblock.v{background:linear-gradient(150deg,rgba(168,85,247,.08),var(--s2) 65%);}
+.klbl{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--t2);margin-bottom:8px;}
+.knum{font-family:var(--head);font-size:36px;font-weight:800;line-height:1;letter-spacing:-.03em;}
+.kblock.g .knum{color:var(--jade2);text-shadow:0 0 30px rgba(0,229,168,.25);}
+.kblock.a .knum{color:var(--amber);}
+.kblock.r .knum{color:var(--red);}
+.kblock.b .knum{color:var(--blue);}
+.kblock.c .knum{color:var(--cyan);}
+.kblock.v .knum{color:var(--violet);}
+.kunit{font-size:13px;font-family:var(--sans);font-weight:300;opacity:.45;margin-left:3px;}
+.kfooter{display:flex;align-items:center;justify-content:space-between;margin-top:9px;}
+.ktarget{font-family:var(--mono);font-size:8px;color:var(--t3);}
+.kdelta{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:4px;font-weight:600;}
+.kdelta.up{color:var(--jade);background:var(--jdim);}
+.kdelta.dn{color:var(--red);background:var(--rdim);}
+.kdelta.eq{color:var(--amber);background:var(--adim);}
+.kbar{height:3px;background:var(--bd);border-radius:3px;margin-top:9px;overflow:hidden;}
+.kbar-fill{height:100%;border-radius:3px;transition:width 1.8s cubic-bezier(.4,0,.2,1);}
+.kblock.g .kbar-fill{background:linear-gradient(90deg,var(--jade),var(--cyan));}
+.kblock.a .kbar-fill{background:var(--amber);}
+.kblock.r .kbar-fill{background:var(--red);}
+.kblock.b .kbar-fill{background:var(--blue);}
+.kblock.c .kbar-fill{background:var(--cyan);}
+.kblock.v .kbar-fill{background:var(--violet);}
+
+/* ── SVG LINE CHART ── */
+.chart-svg-wrap{position:relative;width:100%;overflow:hidden;margin-bottom:4px;}
+.chart-svg-wrap svg{width:100%;display:block;}
+.chart-ylab{position:absolute;left:0;top:0;bottom:20px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.cy-lbl{font-family:var(--mono);font-size:7px;color:var(--t3);white-space:nowrap;}
+.chart-xlabs{display:flex;justify-content:space-between;padding:4px 0 0;font-family:var(--mono);font-size:7.5px;color:var(--t3);}
+.chart-legend{display:flex;gap:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);}
+.cl-item{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8px;color:var(--t2);}
+.cl-dot{width:10px;height:2px;border-radius:1px;}
+
+/* ── BAR CHART ── */
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:90px;position:relative;padding-bottom:18px;}
+.chart-bars::after{content:'';position:absolute;bottom:18px;left:0;right:0;height:1px;background:var(--bd);}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;}
+.bt{flex:1;width:100%;background:var(--s3);border-radius:3px 3px 0 0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;}
+.bf{width:100%;transition:height 1.6s cubic-bezier(.4,0,.2,1);}
+.bf.jade{background:linear-gradient(0deg,var(--jade),var(--cyan));opacity:.85;}
+.bf.teal{background:#0d9488;opacity:.7;}
+.bf.amber{background:var(--amber);opacity:.75;}
+.bf.red{background:var(--red);opacity:.7;}
+.bf.curr{opacity:1 !important;box-shadow:0 0 12px var(--jglow);}
+.bl{font-family:var(--mono);font-size:7px;color:var(--t3);text-align:center;}
+
+/* ── TABLE ROWS ── */
+.trow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);}
+.trow:last-child{border-bottom:none;}
+.trow-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.trow-body{flex:1;}
+.trow-name{font-size:12px;font-weight:600;color:var(--text);}
+.trow-sub{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:1px;letter-spacing:.04em;}
+.trow-right{text-align:right;flex-shrink:0;}
+.trow-val{font-family:var(--mono);font-size:11px;color:var(--t2);}
+.trow-tag{font-family:var(--mono);font-size:8px;font-weight:700;margin-top:1px;}
+.trow-tag.g{color:var(--jade);}.trow-tag.r{color:var(--red);}.trow-tag.a{color:var(--amber);}
+.trow-tag.b{color:var(--blue);}.trow-tag.v{color:var(--violet);}
+
+/* ── PROGRESS ── */
+.prog-full{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.6s cubic-bezier(.4,0,.2,1);}
+
+/* ── COMPARE ── */
+.cmp-row{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-lbl{font-size:11px;font-weight:600;color:var(--text);}
+.cmp-val{font-family:var(--mono);font-size:11px;text-align:center;}
+.cmp-val.g{color:var(--jade);}.cmp-val.r{color:var(--red);}.cmp-val.a{color:var(--amber);}
+.cmp-hdr-lbl{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.1em;text-align:center;}
+
+/* ── STAT MINI ── */
+.stat-row{display:flex;gap:8px;margin-bottom:12px;}
+.stat-mini{
+  flex:1;background:var(--s2);border:1px solid var(--bd);border-radius:12px;
+  padding:11px;text-align:center;transition:all .2s;
+}
+.stat-mini:hover{border-color:var(--bd2);}
+.sm-val{font-family:var(--head);font-size:26px;font-weight:800;line-height:1;margin-bottom:2px;letter-spacing:-.02em;}
+.sm-lbl{font-family:var(--mono);font-size:7.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;}
+.sm-val.g{color:var(--jade2);text-shadow:0 0 20px rgba(0,229,168,.25);}
+.sm-val.r{color:var(--red);}.sm-val.a{color:var(--amber);}
+.sm-val.b{color:var(--blue);}.sm-val.v{color:var(--violet);}
+
+/* ── INSIGHT ── */
+.insight{
+  background:var(--s2);border:1px solid var(--bd);
+  border-left:3px solid;border-radius:0 12px 12px 0;
+  padding:12px 14px;margin-bottom:8px;
+}
+.insight.g{border-left-color:var(--jade);}
+.insight.a{border-left-color:var(--amber);}
+.insight.r{border-left-color:var(--red);}
+.insight.b{border-left-color:var(--blue);}
+.insight.v{border-left-color:var(--violet);}
+.ins-tag{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:5px;}
+.insight.g .ins-tag{color:var(--jade);}.insight.a .ins-tag{color:var(--amber);}
+.insight.r .ins-tag{color:var(--red);}.insight.b .ins-tag{color:var(--blue);}
+.insight.v .ins-tag{color:var(--violet);}
+.ins-txt{font-size:12px;font-weight:500;color:var(--text);line-height:1.5;}
+.ins-detail{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.5;}
+
+/* ── CHECKLIST ── */
+.chk-item{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--bd);cursor:pointer;transition:all .15s;
+}
+.chk-item:last-child{border-bottom:none;}
+.chk-box{
+  width:18px;height:18px;border:1.5px solid var(--bd2);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+  transition:all .2s;font-size:9px;
+}
+.chk-item.done .chk-box{background:var(--jade);border-color:var(--jade);color:#030b09;box-shadow:0 0 8px var(--jglow2);}
+.chk-item.urg .chk-box{border-color:var(--red);}
+.chk-item.warn .chk-box{border-color:var(--amber);}
+.chk-body{flex:1;}
+.chk-main{font-size:12px;font-weight:500;color:var(--text);}
+.chk-item.done .chk-main{text-decoration:line-through;color:var(--t3);}
+.chk-sub{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px;}
+.chk-tag{font-family:var(--mono);font-size:8px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
+.chk-tag.g{color:var(--jade);background:var(--jdim);}
+.chk-tag.r{color:var(--red);background:var(--rdim);}
+.chk-tag.a{color:var(--amber);background:var(--adim);}
+.chk-tag.b{color:var(--blue);background:var(--bdim2);}
+
+/* ── LINE CARD ── */
+.line-card{
+  background:var(--s2);border:1px solid var(--bd);border-radius:14px;
+  margin-bottom:10px;overflow:hidden;transition:all .25s;
+}
+.line-card:hover{border-color:var(--bd2);}
+.line-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);}
+.line-stripe{width:3px;border-radius:2px;align-self:stretch;}
+.line-info{flex:1;}
+.line-name{font-size:13px;font-weight:700;color:var(--text);}
+.line-prod{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.05em;margin-top:1px;}
+.line-status{font-family:var(--mono);font-size:8px;padding:3px 10px;border-radius:20px;letter-spacing:.05em;font-weight:600;}
+.ls-run{color:var(--jade);background:var(--jdim);border:1px solid rgba(0,229,168,.2);}
+.ls-warn{color:var(--amber);background:var(--adim);border:1px solid rgba(255,176,32,.2);}
+.ls-stop{color:var(--red);background:var(--rdim);border:1px solid rgba(255,45,85,.2);}
+.line-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd);}
+.lm{background:var(--s2);padding:11px 8px;text-align:center;}
+.lm-val{font-family:var(--mono);font-size:16px;font-weight:500;line-height:1;}
+.lm-lbl{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+.line-gbar{padding:10px 14px;}
+.lg-row{display:flex;justify-content:space-between;margin-bottom:3px;}
+.lg-n{font-family:var(--mono);font-size:8px;color:var(--t3);}
+.lg-v{font-family:var(--mono);font-size:8px;color:var(--t2);}
+.lgtrack{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-bottom:7px;}
+.lgfill{height:100%;border-radius:2px;transition:width 1.6s cubic-bezier(.4,0,.2,1);}
+
+/* ── ORDER TABLE ── */
+.ord-hdr{display:grid;grid-template-columns:1fr 80px 70px 65px 70px;gap:6px;padding:7px 14px;background:var(--s3);border-bottom:1px solid var(--bd2);}
+.ord-row{display:grid;grid-template-columns:1fr 80px 70px 65px 70px;gap:6px;padding:9px 14px;border-bottom:1px solid var(--bd);align-items:center;}
+.ord-row:last-child{border-bottom:none;}
+.ord-row:hover{background:rgba(0,229,168,.025);}
+.oh{font-family:var(--mono);font-size:7.5px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;}
+.ov{font-size:11px;}.ov.bold{font-weight:600;}.ov.mono{font-family:var(--mono);font-size:10px;}
+.ord-prio{font-family:var(--mono);font-size:8px;font-weight:700;padding:2px 7px;border-radius:3px;}
+.op-hot{color:var(--red);background:var(--rdim);}
+.op-warn{color:var(--amber);background:var(--adim);}
+.op-ok{color:var(--jade);background:var(--jdim);}
+
+/* ── OPENCLAW ── */
+.oc-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(168,85,247,.12);}
+.oc-logo{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--violet),#7c3aed);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 0 16px var(--vglow);flex-shrink:0;
+}
+.oc-name{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--violet);}
+.oc-ver{font-family:var(--mono);font-size:7.5px;color:var(--t3);margin-top:1px;}
+.oc-live{margin-left:auto;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8px;color:var(--violet);}
+.oc-dot{width:5px;height:5px;background:var(--violet);border-radius:50%;animation:blink 1.4s ease-in-out infinite;box-shadow:0 0 5px var(--violet);}
+.oc-task{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid var(--bd);transition:background .15s;cursor:default;}
+.oc-task:last-child{border-bottom:none;}
+.oc-task:hover{background:rgba(168,85,247,.035);}
+.oc-ticon{font-size:16px;flex-shrink:0;width:20px;text-align:center;}
+.oc-tinfo{flex:1;}
+.oc-tname{font-size:12px;font-weight:500;color:var(--text);}
+.oc-tsub{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px;}
+.oc-tstat{font-family:var(--mono);font-size:8.5px;font-weight:700;flex-shrink:0;white-space:nowrap;}
+.oc-tstat.done{color:var(--jade);}
+.oc-tstat.run{color:var(--violet);animation:blink 1.1s ease-in-out infinite;}
+.oc-tstat.pend{color:var(--t3);}
+.oc-tstat.err{color:var(--red);}
+.oc-console{
+  margin:12px 14px;background:rgba(0,0,0,.4);
+  border:1px solid rgba(168,85,247,.1);border-radius:10px;
+  padding:11px 13px;font-family:var(--mono);font-size:10px;color:var(--jade);
+  max-height:80px;overflow:hidden;
+}
+.oc-console::before{content:'■ ■ ■';display:block;color:var(--t3);font-size:7px;margin-bottom:8px;letter-spacing:3px;}
+.oc-cline{margin-bottom:2px;opacity:.8;}
+.oc-cursor{display:inline-block;width:5px;height:11px;background:var(--violet);vertical-align:middle;margin-left:2px;animation:blink .8s step-start infinite;}
+.oc-run{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:0 14px 14px;padding:11px;
+  background:linear-gradient(135deg,rgba(168,85,247,.18),rgba(124,58,237,.18));
+  border:1px solid rgba(168,85,247,.28);border-radius:10px;
+  font-family:var(--sans);font-size:12px;font-weight:600;color:var(--violet);
+  cursor:pointer;transition:all .2s;
+}
+.oc-run:hover{background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(124,58,237,.28));box-shadow:0 4px 20px var(--vglow);}
+.oc-cmd{background:rgba(0,0,0,.3);border:1px solid rgba(168,85,247,.15);border-radius:10px;padding:10px 13px;margin:0 14px 12px;display:flex;align-items:center;gap:8px;}
+.oc-cmd-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--mono);font-size:11px;color:var(--text);}
+.oc-cmd-input::placeholder{color:var(--t3);}
+.oc-send{background:var(--violet);border:none;border-radius:6px;padding:4px 11px;color:white;font-family:var(--mono);font-size:10px;cursor:pointer;transition:opacity .2s;}
+.oc-send:hover{opacity:.8;}
+
+/* ── PROJECT ── */
+.proj-item{padding:11px 0;border-bottom:1px solid var(--bd);}
+.proj-item:last-child{border-bottom:none;}
+.proj-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.proj-name{font-size:12px;font-weight:600;color:var(--text);}
+.proj-pct{font-family:var(--mono);font-size:11px;font-weight:700;}
+.proj-bar-full{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:5px;}
+.proj-bar-fill{height:100%;border-radius:3px;transition:width 1.6s ease;}
+.proj-meta{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:8px;color:var(--t3);}
+.proj-tag{padding:1px 7px;border-radius:10px;font-weight:700;font-size:8px;}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(3,11,9,.97);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border-top:1px solid var(--bd);display:flex;padding:8px 0 16px;z-index:200;
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all .2s;}
+.ni-icon{font-size:19px;transition:all .2s;}
+.ni-lbl{font-family:var(--mono);font-size:6.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);}
+.ni.active .ni-lbl{color:var(--jade);}
+.ni.active .ni-icon{filter:drop-shadow(0 0 5px var(--jade));}
+.ni.oc-ni.active .ni-lbl{color:var(--violet);}
+.ni.oc-ni.active .ni-icon{filter:drop-shadow(0 0 6px var(--violet));}
+.ni.sr-ni.active .ni-lbl{color:var(--jade2);}
+.ni.sr-ni.active .ni-icon{filter:drop-shadow(0 0 6px var(--jade));}
+
+/* ── LANG SWITCHER ── */
+.lang-switcher{
+  display:flex;align-items:center;gap:3px;
+  background:var(--s2);border:1px solid var(--bd);border-radius:20px;
+  padding:3px;flex-shrink:0;
+}
+.lang-btn{
+  font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.08em;
+  padding:3px 9px;border-radius:16px;cursor:pointer;
+  color:var(--t3);transition:all .2s;border:1px solid transparent;
+  user-select:none;
+}
+.lang-btn.active{
+  background:linear-gradient(135deg,var(--jade),var(--cyan));
+  color:#030b09;border-color:transparent;
+  box-shadow:0 0 8px var(--jglow2);
+}
+.lang-btn:not(.active):hover{color:var(--t2);}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:84px;right:14px;z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.toast{
+  background:var(--s1);border:1px solid var(--bd2);border-left:3px solid var(--jade);
+  padding:9px 14px;border-radius:10px;font-size:11px;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+  animation:toastIn .3s ease;max-width:280px;pointer-events:auto;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+.toast.v{border-left-color:var(--violet);}
+.toast.r{border-left-color:var(--red);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+</style>
+</head>
+<body>
+
+<!-- HERO FLASH -->
+<div class="hero-flash" id="heroFlash">
+  <div class="hf-logo">LF</div>
+  <div class="hf-name">LifesFood</div>
+  <div class="hf-sub" data-i18n="hero.sub">Factory Intelligence System</div>
+  <div class="hf-bars">
+    <div class="hf-bar"></div><div class="hf-bar"></div><div class="hf-bar"></div>
+    <div class="hf-bar"></div><div class="hf-bar"></div><div class="hf-bar"></div>
+  </div>
+</div>
+
+<!-- BG -->
+<div class="bg-layer">
+  <div class="bg-orb1"></div>
+  <div class="bg-orb2"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-scan"></div>
+</div>
+
+<div class="z1">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="brand">
+      <div class="logo-wrap">
+        <div class="logo-ring"></div>
+        <div class="logo-core"><div class="logo-lbl">LF</div></div>
+      </div>
+      <div>
+        <div class="brand-name">LifesFood</div>
+        <div class="brand-role" data-i18n="brand.role">Hai Liight · Factory Director</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="lang-switcher">
+        <div class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</div>
+        <div class="lang-btn" onclick="setLang('vi')" id="btn-vi">VI</div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div><div class="live-txt">LIVE</div></div>
+      <div class="clock-box">
+        <div class="clock-t" id="clk">--:--:--</div>
+        <div class="clock-d" id="cld">--/--</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tb sr-tab active" data-view="summary" data-i18n="tab.summary">⚡ Summary</div>
+    <div class="tb" data-view="day" data-i18n="tab.day">☀️ Today</div>
+    <div class="tb" data-view="week" data-i18n="tab.week">📅 Week</div>
+    <div class="tb" data-view="month" data-i18n="tab.month">📊 Month</div>
+    <div class="tb" data-view="line" data-i18n="tab.line">🏭 4 Lines</div>
+    <div class="tb" data-view="order" data-i18n="tab.order">📦 Orders</div>
+    <div class="tb oc-tab" data-view="oc" data-i18n="tab.oc">🤖 OpenClaw<span class="tb-dot"></span></div>
+  </div>
+</div>
+
+<!-- ════ VIEW: HÔM NAY ════ -->
+<div class="view" id="v-day">
+
+  <div class="alert-box" id="alert-main">
+    <span class="alert-close" onclick="closeAlert('alert-main')">✕</span>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <div style="font-family:var(--mono);font-size:8px;color:var(--red);letter-spacing:.15em;background:rgba(255,45,85,.15);padding:2px 8px;border-radius:3px;">⚠ URGENT</div>
+      <div style="font-size:13px;font-weight:700;color:var(--red);" data-i18n="alert.title">Line 3 down 38 mins — immediate action needed</div>
+    </div>
+    <div style="font-size:11px;color:var(--t2);" data-i18n="alert.body">Filling machine thermal sensor · Since 06:32 · Tech Minh on it · Affects AEON order 13/03</div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="day.kpi">Today's KPI</div><div class="sec-line"></div><div class="sec-lbl" id="today-date">11/03/2026</div></div>
+
+  <div class="kgrid c2" style="margin-bottom:10px;">
+    <div class="kblock g" style="grid-column:1/-1;">
+      <div class="klbl" data-i18n="kpi.output">Today's Output</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+        <div><div class="knum"><span class="count-up" data-target="18420">0</span><span class="kunit" data-i18n="unit.jar">hũ</span></div></div>
+        <div style="text-align:right;">
+          <div style="font-family:var(--head);font-size:16px;color:var(--t3);font-weight:700;">/ 20,000</div>
+          <div style="font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.08em;" data-i18n="lbl.target">TARGET</div>
+        </div>
+      </div>
+      <div class="kfooter" style="margin-top:6px;">
+        <span class="ktarget" data-i18n="kpi.yesterday">Yesterday: 17,100 units</span><span class="kdelta up">↑ +7.7%</span>
+      </div>
+      <div class="kbar"><div class="kbar-fill" data-width="92%"></div></div>
+    </div>
+    <div class="kblock a">
+      <div class="klbl">OEE</div>
+      <div class="knum"><span class="count-up" data-target="74">0</span><span class="kunit">%</span></div>
+      <div class="kfooter"><span class="ktarget" data-i18n="kpi.oee.target">Target 85%</span><span class="kdelta dn">−11pt</span></div>
+      <div class="kbar"><div class="kbar-fill" data-width="74%"></div></div>
+    </div>
+    <div class="kblock r">
+      <div class="klbl" data-i18n="kpi.downtime">Downtime</div>
+      <div class="knum"><span class="count-up" data-target="83">0</span><span class="kunit" data-i18n="unit.min">ph</span></div>
+      <div class="kfooter"><span class="ktarget" data-i18n="kpi.downtime.target">Target &lt;40</span><span class="kdelta dn">+43ph</span></div>
+      <div class="kbar"><div class="kbar-fill" data-width="100%"></div></div>
+    </div>
+    <div class="kblock g">
+      <div class="klbl" data-i18n="kpi.defect">Defect Rate</div>
+      <div class="knum">0.8<span class="kunit">%</span></div>
+      <div class="kfooter"><span class="ktarget" data-i18n="kpi.defect.target">Target &lt;1.5%</span><span class="kdelta up" data-i18n="lbl.ontarget">✓ On Target</span></div>
+      <div class="kbar"><div class="kbar-fill" data-width="53%"></div></div>
+    </div>
+    <div class="kblock a">
+      <div class="klbl" data-i18n="kpi.delivery">Order Delivery</div>
+      <div class="knum"><span class="count-up" data-target="81">0</span><span class="kunit">%</span></div>
+      <div class="kfooter"><span class="ktarget" data-i18n="kpi.delivery.target">Target 95%</span><span class="kdelta dn">−14pt</span></div>
+      <div class="kbar"><div class="kbar-fill" data-width="81%"></div></div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="day.hourly">Hourly Output</div><div class="sec-line"></div></div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="day.hourly.title">Output / Hour — 4 Lines Combined</div><div class="badge g" data-i18n="day.shift">Morning Shift · Live</div></div>
+    <div class="card-body" style="padding:12px 14px 8px;">
+      <div class="chart-svg-wrap" style="height:110px;" id="day-line-chart"></div>
+      <div class="chart-xlabs" id="day-xlabs"></div>
+      <div class="chart-legend">
+        <div class="cl-item"><div class="cl-dot" style="background:var(--jade);box-shadow:0 0 4px var(--jade)"></div>Bird's Nest</div>
+        <div class="cl-item"><div class="cl-dot" style="background:var(--cyan)"></div>Grain</div>
+        <div class="cl-item"><div class="cl-dot" style="background:var(--t3);"></div><span data-i18n="lbl.forecast">Forecast</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="day.issues">Issues & Priorities</div><div class="sec-line"></div></div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="day.issues.title">Action Required Today</div><div class="badge r" data-i18n="day.issues.count">3 issues</div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="trow">
+        <div class="trow-dot" style="background:var(--red);box-shadow:0 0 8px var(--red);animation:blink .8s step-start infinite;"></div>
+        <div class="trow-body"><div class="trow-name" data-i18n="issue1.name">Line 3 down — thermal sensor</div><div class="trow-sub" data-i18n="issue1.sub">Tech Minh · Repairing · 06:32</div></div>
+        <div class="trow-right"><div class="trow-val" data-i18n="issue1.val">38 min</div><div class="trow-tag r">URGENT</div></div>
+      </div>
+      <div class="trow">
+        <div class="trow-dot" style="background:var(--amber);"></div>
+        <div class="trow-body"><div class="trow-name" data-i18n="issue2.name">Vinmart Order late 12/03</div><div class="trow-sub" data-i18n="issue2.sub">LFYN-001 · 2,400 cartons</div></div>
+        <div class="trow-right"><div class="trow-val" data-i18n="issue2.val">2 days left</div><div class="trow-tag a">MONITOR</div></div>
+      </div>
+      <div class="trow">
+        <div class="trow-dot" style="background:var(--amber);"></div>
+        <div class="trow-body"><div class="trow-name" data-i18n="issue3.name">OEE below target 4 consecutive days</div><div class="trow-sub" data-i18n="issue3.sub">74% vs target 85%</div></div>
+        <div class="trow-right"><div class="trow-val">−11pt</div><div class="trow-tag a">MEETING</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="day.checklist">Morning Shift Checklist</div><div class="sec-line"></div></div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="day.checklist.title">Director Checklist · Morning Shift</div><div class="badge a" id="chk-counter">4 / 7 <span data-i18n="lbl.done">done</span></div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="chk-item done" onclick="toggleChk(this)"><div class="chk-box">✓</div><div class="chk-body"><div class="chk-main" data-i18n="chk1.main">Approve daily production plan</div><div class="chk-sub" data-i18n="chk1.sub">06:00 · Approved</div></div><span class="chk-tag g" data-i18n="lbl.done2">Done</span></div>
+      <div class="chk-item done" onclick="toggleChk(this)"><div class="chk-box">✓</div><div class="chk-body"><div class="chk-main" data-i18n="chk2.main">Check raw material inventory</div><div class="chk-sub" data-i18n="chk2.sub">06:15 · Central warehouse</div></div><span class="chk-tag g" data-i18n="lbl.done2">Done</span></div>
+      <div class="chk-item done" onclick="toggleChk(this)"><div class="chk-box">✓</div><div class="chk-body"><div class="chk-main" data-i18n="chk3.main">Shift handover briefing — 4 lines</div><div class="chk-sub" data-i18n="chk3.sub">06:30 · Supervisor</div></div><span class="chk-tag g" data-i18n="lbl.done2">Done</span></div>
+      <div class="chk-item done urg" onclick="toggleChk(this)"><div class="chk-box">✓</div><div class="chk-body"><div class="chk-main" data-i18n="chk4.main">Report Line 3 incident to Management</div><div class="chk-sub" data-i18n="chk4.sub">07:10 · Auto-sent by OpenClaw</div></div><span class="chk-tag g" data-i18n="lbl.done2">Done</span></div>
+      <div class="chk-item urg" onclick="toggleChk(this)"><div class="chk-box"></div><div class="chk-body"><div class="chk-main" data-i18n="chk5.main">Confirm ETA for Line 3 Repair</div><div class="chk-sub" data-i18n="chk5.sub">Due 08:00 · Tech Minh</div></div><span class="chk-tag r" data-i18n="lbl.urgent">Urgent</span></div>
+      <div class="chk-item warn" onclick="toggleChk(this)"><div class="chk-box"></div><div class="chk-body"><div class="chk-main" data-i18n="chk6.main">Emergency OEE meeting with production</div><div class="chk-sub" data-i18n="chk6.sub">Due 10:00 · Meeting Room A</div></div><span class="chk-tag a" data-i18n="lbl.today">Today</span></div>
+      <div class="chk-item" onclick="toggleChk(this)"><div class="chk-box"></div><div class="chk-body"><div class="chk-main" data-i18n="chk7.main">Review next week's orders</div><div class="chk-sub" data-i18n="chk7.sub">Before 14:00 · Sales + Production</div></div><span class="chk-tag b" data-i18n="lbl.normal">Normal</span></div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="day.oc">OpenClaw — Today's Automation</div><div class="sec-line"></div></div>
+  <div class="card oc-card">
+    <div class="oc-hdr">
+      <div class="oc-logo">🤖</div>
+      <div><div class="oc-name">OpenClaw Agent</div><div class="oc-ver" data-i18n="oc.running4">Running 4 tasks · Today</div></div>
+      <div class="oc-live"><div class="oc-dot"></div>ACTIVE</div>
+    </div>
+    <div class="oc-task"><div class="oc-ticon">📊</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct1.name">Read Google Sheet KPI — 4 Lines</div><div class="oc-tsub" data-i18n="oct1.sub">Every 15 min · Last: 3 min ago</div></div><div class="oc-tstat done">✓ LIVE</div></div>
+    <div class="oc-task"><div class="oc-ticon">🚨</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct2.name">Line 3 incident detected → Telegram alert</div><div class="oc-tsub" data-i18n="oct2.sub">06:32 · Sent to 5 people · Automatic</div></div><div class="oc-tstat done">✓ SENT</div></div>
+    <div class="oc-task"><div class="oc-ticon">📄</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct3.name">Generate CEO report at 07:00</div><div class="oc-tsub" data-i18n="oct3.sub">PDF 8 pages · Email + Telegram</div></div><div class="oc-tstat done">✓ DONE</div></div>
+    <div class="oc-task"><div class="oc-ticon">📦</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct4.name">Monitor Vinmart order → delay alert</div><div class="oc-tsub" data-i18n="oct4.sub">Running continuously · Alerted at 05:45</div></div><div class="oc-tstat run">⬤ WATCH</div></div>
+    <div class="oc-console">
+      <div class="oc-cline">[07:02] KPI sync: 18,420 units / 74% OEE ✓</div>
+      <div class="oc-cline">[07:03] PDF report generated → email OK ✓</div>
+      <div class="oc-cline">[07:15] Line3 alert: +38min downtime<span class="oc-cursor"></span></div>
+    </div>
+    <div class="oc-run" onclick="runOC()" data-i18n="oc.runall">⚡ Run all tasks now</div>
+  </div>
+</div>
+
+<!-- ════ VIEW: TUẦN ════ -->
+<div class="view" id="v-week">
+  <div class="sec"><div class="sec-lbl" data-i18n="week.title">Week 10 Summary</div><div class="sec-line"></div><div class="sec-lbl">04–10/03/2026</div></div>
+  <div class="stat-row">
+    <div class="stat-mini"><div class="sm-val g"><span class="count-up" data-target="127840">0</span></div><div class="sm-lbl" data-i18n="lbl.totalunits">Total units</div></div>
+    <div class="stat-mini"><div class="sm-val a">76.4%</div><div class="sm-lbl" data-i18n="lbl.avgoee">Avg OEE</div></div>
+    <div class="stat-mini"><div class="sm-val r">412ph</div><div class="sm-lbl" data-i18n="kpi.downtime">Downtime</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="week.daily">Daily Performance</div><div class="badge c" data-i18n="week.7days">7 days</div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="cmp-row" style="border-bottom:1px solid var(--bd2);padding-bottom:8px;margin-bottom:4px;">
+        <div class="cmp-lbl" style="color:var(--t3);font-size:9px;font-family:var(--mono);letter-spacing:.1em;" data-i18n="lbl.day">DAY</div>
+        <div class="cmp-hdr-lbl">OUTPUT</div><div class="cmp-hdr-lbl">OEE</div>
+      </div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.wed">Wed · 04/03</div><div class="cmp-val g">19,200</div><div class="cmp-val g">81%</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.thu">Thu · 05/03</div><div class="cmp-val g">20,100</div><div class="cmp-val g">83%</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.fri">Fri · 06/03</div><div class="cmp-val a">17,500</div><div class="cmp-val a">76%</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.sat">Sat · 07/03</div><div class="cmp-val g">18,800</div><div class="cmp-val g">79%</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.sun">Sun · 08/03</div><div class="cmp-val a">16,200</div><div class="cmp-val a">72%</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="week.mon">Mon · 09/03</div><div class="cmp-val r">15,720</div><div class="cmp-val r">68%</div></div>
+      <div class="cmp-row" style="background:var(--jdim);margin:0 -14px;padding:9px 14px;border-radius:0 0 14px 14px;">
+        <div class="cmp-lbl" style="color:var(--jade);font-weight:700;" data-i18n="week.tue">Tue · 10/03</div>
+        <div class="cmp-val g">18,420 ▲</div><div class="cmp-val a">74%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="week.output7">7-Day Output</div><div class="badge g" data-i18n="week.avg">Avg: 18,254 units/day</div></div>
+    <div class="card-body" style="padding:12px 14px 8px;">
+      <div class="chart-svg-wrap" style="height:100px;" id="week-line-chart"></div>
+      <div class="chart-xlabs" id="week-xlabs"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="week.downtime">Weekly Downtime by Line</div><div class="badge r" data-i18n="week.downtime.total">412 min total</div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="trow"><div class="trow-dot" style="background:var(--jade)"></div><div class="trow-body"><div class="trow-name">Line 1 — Bird's Nest NC</div><div style="margin-top:5px"><div class="prog-full"><div class="prog-fill" data-width="35%" style="background:var(--jade);opacity:.75"></div></div></div></div><div class="trow-right"><div class="trow-val" data-i18n="unit.84min">84 min</div><div class="trow-tag g">LOW</div></div></div>
+      <div class="trow"><div class="trow-dot" style="background:var(--cyan)"></div><div class="trow-body"><div class="trow-name">Line 2 — Bird's Nest Red Apple</div><div style="margin-top:5px"><div class="prog-full"><div class="prog-fill" data-width="48%" style="background:var(--cyan);opacity:.75"></div></div></div></div><div class="trow-right"><div class="trow-val" data-i18n="unit.110min">110 min</div><div class="trow-tag a">MEDIUM</div></div></div>
+      <div class="trow"><div class="trow-dot" style="background:var(--red)"></div><div class="trow-body"><div class="trow-name">Line 3 — Grain HS</div><div style="margin-top:5px"><div class="prog-full"><div class="prog-fill" data-width="92%" style="background:var(--red);opacity:.75"></div></div></div></div><div class="trow-right"><div class="trow-val" data-i18n="unit.148min">148 min</div><div class="trow-tag r">HIGH</div></div></div>
+      <div class="trow"><div class="trow-dot" style="background:var(--amber)"></div><div class="trow-body"><div class="trow-name">Line 4 — Grain OC</div><div style="margin-top:5px"><div class="prog-full"><div class="prog-fill" data-width="55%" style="background:var(--amber);opacity:.75"></div></div></div></div><div class="trow-right"><div class="trow-val" data-i18n="unit.70min">70 min</div><div class="trow-tag a">MEDIUM</div></div></div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-lbl" data-i18n="week.review">Weekly Review</div><div class="sec-line"></div></div>
+  <div class="insight g"><div class="ins-tag" data-i18n="ins.strengths">✓ Strengths</div><div class="ins-txt" data-i18n="week.ins1.txt">Line 1 running stable, OEE at 82% — highest of 4 lines</div><div class="ins-detail" data-i18n="week.ins1.detail">Lowest downtime this week: 84 min. Defect rate 0.6% under control.</div></div>
+  <div class="insight r"><div class="ins-tag" data-i18n="ins.improve">✗ Areas to Improve</div><div class="ins-txt" data-i18n="week.ins2.txt">Line 3 highest downtime: 148 min this week</div><div class="ins-detail" data-i18n="week.ins2.detail">Temperature sensor failed 2 times in 7 days. Scheduled maintenance or replacement needed.</div></div>
+  <div class="insight v"><div class="ins-tag">🤖 OpenClaw Analysis</div><div class="ins-txt" data-i18n="week.ins3.txt">Pattern: Line 3 typically stops during peak hours 06:00–08:00</div><div class="ins-detail" data-i18n="week.ins3.detail">Recommendation: maintain thermal sensors on Lines 3 & 4 before 06:00 next weekend. Estimated cost: 2.4M VND.</div></div>
+</div>
+
+<!-- ════ VIEW: THÁNG ════ -->
+<div class="view" id="v-month">
+  <div class="sec"><div class="sec-lbl" data-i18n="month.title">March 2026</div><div class="sec-line"></div><div class="sec-lbl" data-i18n="month.range">Day 1–11</div></div>
+  <div class="stat-row">
+    <div class="stat-mini"><div class="sm-val g">185k</div><div class="sm-lbl" data-i18n="lbl.totalunits">Total units</div></div>
+    <div class="stat-mini"><div class="sm-val a">77.2%</div><div class="sm-lbl" data-i18n="lbl.avgoee">Avg OEE</div></div>
+    <div class="stat-mini"><div class="sm-val b">12</div><div class="sm-lbl" data-i18n="lbl.ontimeorders">On-time orders</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="month.trend">10-Day Output Trend</div><div class="badge g" data-i18n="month.march3">March 3</div></div>
+    <div class="card-body" style="padding:12px 14px 8px;">
+      <div class="chart-svg-wrap" style="height:110px;" id="month-line-chart"></div>
+      <div class="chart-xlabs" id="month-xlabs"></div>
+      <div class="chart-legend">
+        <div class="cl-item"><div class="cl-dot" style="background:var(--jade);box-shadow:0 0 4px var(--jade)"></div><span data-i18n="kpi.output2">Output</span></div>
+        <div class="cl-item"><div class="cl-dot" style="background:var(--t3);"></div><span data-i18n="lbl.target">Target</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="month.compare">Month Comparison</div><div class="badge c">Mar vs Feb</div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="cmp-row" style="border-bottom:1px solid var(--bd2);padding-bottom:8px;margin-bottom:4px;">
+        <div class="cmp-lbl" style="color:var(--t3);font-size:9px;font-family:var(--mono);letter-spacing:.1em;" data-i18n="lbl.metric">METRIC</div>
+        <div class="cmp-hdr-lbl">Feb/2026</div><div class="cmp-hdr-lbl">Mar/2026</div>
+      </div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="month.avgoutput">Avg output/day</div><div class="cmp-val g">17,820</div><div class="cmp-val g">18,300 ▲</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="lbl.avgoee">Avg OEE</div><div class="cmp-val a">75.8%</div><div class="cmp-val g">77.2% ▲</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="month.totaldown">Total downtime</div><div class="cmp-val r">1,820 min</div><div class="cmp-val a">~890 min ▲</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="kpi.defect">Defect rate</div><div class="cmp-val a">1.1%</div><div class="cmp-val g">0.9% ▲</div></div>
+      <div class="cmp-row"><div class="cmp-lbl" data-i18n="lbl.ontimeorders">On-time orders</div><div class="cmp-val a">84%</div><div class="cmp-val a">88% ▲</div></div>
+    </div>
+  </div>
+
+  <div class="insight g"><div class="ins-tag" data-i18n="ins.positive">📈 Positive Trend</div><div class="ins-txt" data-i18n="month.ins1.txt">March improving across all metrics vs February</div><div class="ins-detail" data-i18n="month.ins1.detail">OEE up 1.4pt, downtime down 51%. This is the 3rd consecutive month of improvement.</div></div>
+  <div class="insight v"><div class="ins-tag" data-i18n="ins.forecast">🤖 Monthly Forecast</div><div class="ins-txt" data-i18n="month.ins2.txt">If trend holds: 510,000 units/month — exceeds plan by 8.5%</div><div class="ins-detail" data-i18n="month.ins2.detail">Condition: Line 3 needs to recover OEE to 80%+. Recommend pushing Lines 1 & 2 to +5% capacity.</div></div>
+</div>
+
+<!-- ════ VIEW: 4 LINE ════ -->
+<div class="view" id="v-line">
+  <div class="sec"><div class="sec-lbl" data-i18n="line.status">4-Line Status</div><div class="sec-line"></div><div class="sec-lbl" data-i18n="lbl.realtime">Real-time</div></div>
+
+  <div class="line-card">
+    <div class="line-hdr">
+      <div class="line-stripe" style="background:var(--jade)"></div>
+      <div class="line-info"><div class="line-name">Line 1 — Bird's Nest NC</div><div class="line-prod" data-i18n="line1.prod">LFYN-001 · 4,800 units/shift · Morning</div></div>
+      <div class="line-status ls-run" data-i18n="lbl.running">▶ RUNNING</div>
+    </div>
+    <div class="line-metrics">
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">5,210</div><div class="lm-lbl" data-i18n="lbl.unitstoday">Units today</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">82%</div><div class="lm-lbl">OEE</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">18<span data-i18n="unit.minshort">m</span></div><div class="lm-lbl" data-i18n="kpi.downtime">Downtime</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">0.6%</div><div class="lm-lbl" data-i18n="lbl.defect">Defect</div></div>
+    </div>
+    <div class="line-gbar">
+      <div class="lg-row"><div class="lg-n" data-i18n="lbl.progress">Daily target progress</div><div class="lg-v">5,210 / 6,000 units</div></div>
+      <div class="lgtrack"><div class="lgfill" data-width="87%" style="background:linear-gradient(90deg,var(--jade),var(--cyan))"></div></div>
+    </div>
+  </div>
+
+  <div class="line-card">
+    <div class="line-hdr">
+      <div class="line-stripe" style="background:var(--cyan)"></div>
+      <div class="line-info"><div class="line-name">Line 2 — Bird's Nest Red Apple</div><div class="line-prod" data-i18n="line2.prod">LFYT-002 · 4,500 units/shift · Morning</div></div>
+      <div class="line-status ls-run" data-i18n="lbl.running">▶ RUNNING</div>
+    </div>
+    <div class="line-metrics">
+      <div class="lm"><div class="lm-val" style="color:var(--cyan)">4,650</div><div class="lm-lbl" data-i18n="lbl.unitstoday">Units today</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">79%</div><div class="lm-lbl">OEE</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">27<span data-i18n="unit.minshort">m</span></div><div class="lm-lbl" data-i18n="kpi.downtime">Downtime</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">0.9%</div><div class="lm-lbl" data-i18n="lbl.defect">Defect</div></div>
+    </div>
+    <div class="line-gbar">
+      <div class="lg-row"><div class="lg-n" data-i18n="lbl.progress">Daily target progress</div><div class="lg-v">4,650 / 5,500 units</div></div>
+      <div class="lgtrack"><div class="lgfill" data-width="85%" style="background:var(--cyan)"></div></div>
+    </div>
+  </div>
+
+  <div class="line-card" style="border-color:rgba(255,45,85,.25);">
+    <div class="line-hdr" style="background:rgba(255,45,85,.04)">
+      <div class="line-stripe" style="background:var(--red)"></div>
+      <div class="line-info"><div class="line-name">Line 3 — Grain HS</div><div class="line-prod" data-i18n="line3.prod">LFNC-003 · Down since 06:32 · Tech on it</div></div>
+      <div class="line-status ls-stop" style="animation:blink 1.2s step-start infinite;" data-i18n="lbl.stopped">⊗ STOPPED</div>
+    </div>
+    <div class="line-metrics">
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">2,840</div><div class="lm-lbl" data-i18n="lbl.unitstoday">Units today</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--red)">61%</div><div class="lm-lbl">OEE</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--red)">83<span data-i18n="unit.minshort">m</span></div><div class="lm-lbl" data-i18n="kpi.downtime">Downtime</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">1.2%</div><div class="lm-lbl" data-i18n="lbl.defect">Defect</div></div>
+    </div>
+    <div class="line-gbar">
+      <div class="lg-row"><div class="lg-n" data-i18n="lbl.progress">Daily target progress</div><div class="lg-v">2,840 / 4,200 units</div></div>
+      <div class="lgtrack"><div class="lgfill" data-width="48%" style="background:var(--red)"></div></div>
+    </div>
+  </div>
+
+  <div class="line-card">
+    <div class="line-hdr">
+      <div class="line-stripe" style="background:var(--amber)"></div>
+      <div class="line-info"><div class="line-name">Line 4 — Grain OC</div><div class="line-prod" data-i18n="line4.prod">LFNC-004 · 3,800 units/shift · Morning</div></div>
+      <div class="line-status ls-warn" data-i18n="lbl.caution">⚠ CAUTION</div>
+    </div>
+    <div class="line-metrics">
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">3,720</div><div class="lm-lbl" data-i18n="lbl.unitstoday">Units today</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">72%</div><div class="lm-lbl">OEE</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--amber)">34<span data-i18n="unit.minshort">m</span></div><div class="lm-lbl" data-i18n="kpi.downtime">Downtime</div></div>
+      <div class="lm"><div class="lm-val" style="color:var(--jade)">0.8%</div><div class="lm-lbl" data-i18n="lbl.defect">Defect</div></div>
+    </div>
+    <div class="line-gbar">
+      <div class="lg-row"><div class="lg-n" data-i18n="lbl.progress">Daily target progress</div><div class="lg-v">3,720 / 4,600 units</div></div>
+      <div class="lgtrack"><div class="lgfill" data-width="81%" style="background:var(--amber)"></div></div>
+    </div>
+  </div>
+
+  <div class="insight r"><div class="ins-tag" data-i18n="ins.toppriority">🚨 Top Priority</div><div class="ins-txt" data-i18n="line.ins1.txt">Line 3: must recover before 09:00 to protect AEON order</div><div class="ins-detail" data-i18n="line.ins1.detail">Shortfall ~1,360 units vs target. If no recovery: switch to Line 1 speed-up or renegotiate delivery.</div></div>
+</div>
+
+<!-- ════ VIEW: ĐƠN HÀNG ════ -->
+<div class="view" id="v-order">
+  <div class="sec"><div class="sec-lbl" data-i18n="order.title">Active Orders</div><div class="sec-line"></div><div class="sec-lbl" data-i18n="month.title">March 2026</div></div>
+
+  <div class="kgrid c2" style="margin-bottom:12px;">
+    <div class="kblock b"><div class="klbl" data-i18n="order.total">Total Orders</div><div class="knum">9<span class="kunit" data-i18n="unit.order">orders</span></div></div>
+    <div class="kblock g"><div class="klbl" data-i18n="order.ontime">On-Time</div><div class="knum">88<span class="kunit">%</span></div><div class="kfooter"><span class="ktarget" data-i18n="order.ontime.target">Target 95%</span><span class="kdelta dn">−7pt</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="order.list">Order List</div><div class="badge r" data-i18n="order.attention">3 orders need attention</div></div>
+    <div class="ord-hdr">
+      <div class="oh" data-i18n="ord.customer">Customer / SKU</div><div class="oh" data-i18n="ord.qty">Qty (cartons)</div><div class="oh" data-i18n="ord.due">Due Date</div><div class="oh" data-i18n="ord.progress">Progress</div><div class="oh" data-i18n="ord.priority">Priority</div>
+    </div>
+    <div class="ord-row">
+      <div><div class="ov bold">AEON Việt Nam</div><div style="font-family:var(--mono);font-size:8px;color:var(--t3)">LFYN-001 · Bird's Nest NC</div></div>
+      <div class="ov mono">3,200</div>
+      <div class="ov mono" style="color:var(--red)">13/03</div>
+      <div><div class="prog-full" style="height:4px"><div class="prog-fill" data-width="61%" style="background:var(--amber)"></div></div><div style="font-family:var(--mono);font-size:8px;color:var(--amber);margin-top:2px">61%</div></div>
+      <div><span class="ord-prio op-hot">🔴 URGENT</span></div>
+    </div>
+    <div class="ord-row">
+      <div><div class="ov bold">Vinmart</div><div style="font-family:var(--mono);font-size:8px;color:var(--t3)">LFYN-001 · Bird's Nest NC</div></div>
+      <div class="ov mono">2,400</div>
+      <div class="ov mono" style="color:var(--amber)">15/03</div>
+      <div><div class="prog-full" style="height:4px"><div class="prog-fill" data-width="78%" style="background:var(--jade)"></div></div><div style="font-family:var(--mono);font-size:8px;color:var(--jade);margin-top:2px">78%</div></div>
+      <div><span class="ord-prio op-warn">🟡 WATCH</span></div>
+    </div>
+    <div class="ord-row">
+      <div><div class="ov bold">Co.opmart</div><div style="font-family:var(--mono);font-size:8px;color:var(--t3)">LFYT-002 · Bird's Nest Red Apple</div></div>
+      <div class="ov mono">1,800</div>
+      <div class="ov mono" style="color:var(--amber)">16/03</div>
+      <div><div class="prog-full" style="height:4px"><div class="prog-fill" data-width="55%" style="background:var(--cyan)"></div></div><div style="font-family:var(--mono);font-size:8px;color:var(--cyan);margin-top:2px">55%</div></div>
+      <div><span class="ord-prio op-warn">🟡 WATCH</span></div>
+    </div>
+    <div class="ord-row">
+      <div><div class="ov bold">Bách Hóa Xanh</div><div style="font-family:var(--mono);font-size:8px;color:var(--t3)">LFNC-003 · Grain HS</div></div>
+      <div class="ov mono">800</div>
+      <div class="ov mono" style="color:var(--jade)">20/03</div>
+      <div><div class="prog-full" style="height:4px"><div class="prog-fill" data-width="30%" style="background:var(--amber)"></div></div><div style="font-family:var(--mono);font-size:8px;color:var(--amber);margin-top:2px">30%</div></div>
+      <div><span class="ord-prio op-ok">🟢 OK</span></div>
+    </div>
+    <div class="ord-row">
+      <div><div class="ov bold">Circle K</div><div style="font-family:var(--mono);font-size:8px;color:var(--t3)">LFYT-002 · Bird's Nest Red Apple</div></div>
+      <div class="ov mono">600</div>
+      <div class="ov mono" style="color:var(--jade)">25/03</div>
+      <div><div class="prog-full" style="height:4px"><div class="prog-fill" data-width="15%" style="background:var(--jade)"></div></div><div style="font-family:var(--mono);font-size:8px;color:var(--jade);margin-top:2px">15%</div></div>
+      <div><span class="ord-prio op-ok">🟢 OK</span></div>
+    </div>
+  </div>
+
+  <div class="insight r"><div class="ins-tag" data-i18n="ins.highrisk">🚨 High Risk</div><div class="ins-txt" data-i18n="order.ins1.txt">AEON order 13/03: Line 3 down → high delay risk</div><div class="ins-detail" data-i18n="order.ins1.detail">If Line 3 not restored by 09:00, switch to Line 1 speed-up or renegotiate with AEON.</div></div>
+  <div class="insight v"><div class="ins-tag" data-i18n="ins.ocmon">🤖 OpenClaw Monitoring</div><div class="ins-txt" data-i18n="order.ins2.txt">Auto-updating 3 urgent orders every 30 minutes</div><div class="ins-detail" data-i18n="order.ins2.detail">Will send Telegram alert to Hai Liight if progress drops below safe threshold. Delivery summary report at 17:00.</div></div>
+</div>
+
+<!-- ════ VIEW: OPENCLAW ════ -->
+<div class="view" id="v-oc">
+  <div class="sec"><div class="sec-lbl">OpenClaw AI Agent</div><div class="sec-line"></div><div class="sec-lbl" style="color:var(--violet)" data-i18n="oc.subtitle">Factory Automation</div></div>
+
+  <div class="stat-row">
+    <div class="stat-mini"><div class="sm-val v">8</div><div class="sm-lbl" data-i18n="oc.activetasks">Active tasks</div></div>
+    <div class="stat-mini"><div class="sm-val g">24</div><div class="sm-lbl" data-i18n="oc.reports">Monthly reports</div></div>
+    <div class="stat-mini"><div class="sm-val b">99.1%</div><div class="sm-lbl">Uptime</div></div>
+  </div>
+
+  <div class="card oc-card">
+    <div class="card-hdr" style="border-bottom-color:rgba(168,85,247,.15)">
+      <div class="card-title" style="color:var(--violet)" data-i18n="oc.sendcmd">Send Command to AI Agent</div>
+      <div class="badge v" data-i18n="oc.natural">Natural language</div>
+    </div>
+    <div style="padding:12px 14px 0">
+      <div class="oc-cmd">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--violet)">&gt;</div>
+        <input class="oc-cmd-input" id="oc-input" data-i18n-ph="oc.placeholder" placeholder="E.g. Generate PDF report for 4 lines and email CEO..." onkeydown="if(event.key==='Enter')sendOC()">
+        <button class="oc-send" onclick="sendOC()" data-i18n="lbl.send">SEND</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px;">
+      <div onclick="fillCmd('Generate today production report PDF and email')" style="background:var(--vdim);border:1px solid rgba(168,85,247,.2);border-radius:20px;padding:4px 10px;font-family:var(--mono);font-size:8px;color:var(--violet);cursor:pointer;">📄 <span data-i18n="oc.cmd1">Daily report</span></div>
+      <div onclick="fillCmd('Alert Line 3 downtime to all managers via Telegram')" style="background:var(--vdim);border:1px solid rgba(168,85,247,.2);border-radius:20px;padding:4px 10px;font-family:var(--mono);font-size:8px;color:var(--violet);cursor:pointer;">🚨 <span data-i18n="oc.cmd2">Alert downtime</span></div>
+      <div onclick="fillCmd('Analyze OEE 7 days for root cause')" style="background:var(--vdim);border:1px solid rgba(168,85,247,.2);border-radius:20px;padding:4px 10px;font-family:var(--mono);font-size:8px;color:var(--violet);cursor:pointer;">📊 <span data-i18n="oc.cmd3">OEE analysis</span></div>
+      <div onclick="fillCmd('Summarize order progress and send to CEO via Telegram')" style="background:var(--vdim);border:1px solid rgba(168,85,247,.2);border-radius:20px;padding:4px 10px;font-family:var(--mono);font-size:8px;color:var(--violet);cursor:pointer;">📦 <span data-i18n="oc.cmd4">Order progress</span></div>
+    </div>
+  </div>
+
+  <div class="card oc-card">
+    <div class="oc-hdr">
+      <div class="oc-logo">🤖</div>
+      <div><div class="oc-name" data-i18n="oc.activetasks">Active Tasks</div><div class="oc-ver" data-i18n="oc.selfhosted">All running automatically · Self-hosted</div></div>
+      <div class="oc-live"><div class="oc-dot"></div>LIVE</div>
+    </div>
+    <div class="oc-task"><div class="oc-ticon">📊</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct1.name">Sync KPI from Google Sheet — 4 Lines</div><div class="oc-tsub" data-i18n="oct1.sub">Every 15 min · Last: 3 min ago</div></div><div class="oc-tstat done">✓ LIVE</div></div>
+    <div class="oc-task"><div class="oc-ticon">🚨</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct5.name">Downtime alert → Telegram immediately</div><div class="oc-tsub" data-i18n="oct5.sub">Trigger: downtime &gt; 10 min · 5 recipients</div></div><div class="oc-tstat run">⬤ WATCH</div></div>
+    <div class="oc-task"><div class="oc-ticon">📄</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct3.name">CEO report every day at 07:00</div><div class="oc-tsub" data-i18n="oct6.sub">PDF 8 pages · Email + Telegram · Sent today</div></div><div class="oc-tstat done">✓ DONE</div></div>
+    <div class="oc-task"><div class="oc-ticon">📦</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct7.name">Monitor urgent order progress</div><div class="oc-tsub" data-i18n="oct7.sub">Every 30 min · AEON + Vinmart + Co.op</div></div><div class="oc-tstat run">⬤ WATCH</div></div>
+    <div class="oc-task"><div class="oc-ticon">🔧</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct8.name">Preventive maintenance forecast — Line 4</div><div class="oc-tsub" data-i18n="oct8.sub">Pattern matching · 48h advance warning</div></div><div class="oc-tstat run">⬤ ACTIVE</div></div>
+    <div class="oc-task"><div class="oc-ticon">📅</div><div class="oc-tinfo"><div class="oc-tname" data-i18n="oct9.name">Weekly summary → send Friday 17:00</div><div class="oc-tsub" data-i18n="oct9.sub">PDF + Excel + Telegram to Management</div></div><div class="oc-tstat pend">○ SCHED</div></div>
+    <div class="oc-console">
+      <div class="oc-cline">[07:02] Sheet sync: 18,420 units / OEE 74% ✓</div>
+      <div class="oc-cline">[07:03] CEO PDF generated → mail sent ✓</div>
+      <div class="oc-cline">[07:32] Line3 DOWN: alert → 5 people ✓<span class="oc-cursor"></span></div>
+    </div>
+    <div class="oc-run" onclick="runOC()" data-i18n="oc.runall">⚡ Run all tasks now</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title" data-i18n="oc.costs">Actual Monthly Costs</div><div class="badge g" data-i18n="oc.costs.sub">Mostly free</div></div>
+    <div class="card-body" style="padding:8px 14px;">
+      <div class="trow"><div class="trow-body"><div class="trow-name">OpenClaw software</div><div class="trow-sub">Open source · GitHub</div></div><div class="trow-right"><div class="trow-val" style="color:var(--jade);font-weight:700">0 đ</div><div class="trow-tag g">FREE</div></div></div>
+      <div class="trow"><div class="trow-body"><div class="trow-name" data-i18n="oc.vps">VPS server 24/7</div><div class="trow-sub">DigitalOcean 2GB RAM</div></div><div class="trow-right"><div class="trow-val">~240k</div><div class="trow-tag b" data-i18n="lbl.low">Low</div></div></div>
+      <div class="trow"><div class="trow-body"><div class="trow-name">Claude AI API</div><div class="trow-sub" data-i18n="oc.api.sub">Auto analysis + reporting</div></div><div class="trow-right"><div class="trow-val">~800k–1.2M</div><div class="trow-tag a" data-i18n="lbl.moderate">Moderate</div></div></div>
+      <div class="trow" style="border-top:1px solid var(--bd2);padding-top:10px;margin-top:2px"><div class="trow-body"><div class="trow-name" style="color:var(--jade2);font-size:13px" data-i18n="oc.total">Total / month</div></div><div class="trow-right"><div class="trow-val" style="color:var(--jade2);font-size:14px;font-weight:700">~1–1.5M VND</div></div></div>
+    </div>
+  </div>
+
+  <div class="insight v"><div class="ins-tag" data-i18n="ins.roi">💡 Real ROI</div><div class="ins-txt" data-i18n="oc.ins1.txt">1.5M VND/month replaces 3–5 hours of manual reporting daily</div><div class="ins-detail" data-i18n="oc.ins1.detail">Estimated savings: 60–90 hours/month for Director and management team. OpenClaw detected Line 3 incident at 06:32 and alerted via Telegram in &lt;30 seconds.</div></div>
+</div>
+
+<!-- ════ VIEW: SUMMARY REPORT ════ -->
+<div class="view active" id="v-summary">
+
+  <!-- HERO VERDICT -->
+  <div class="sr-hero">
+    <div class="sr-hero-label" data-i18n="sr.label">Executive Summary Report</div>
+    <div class="sr-date-stamp" id="sr-date">11/03/2026 · 07:35 · Ca Sáng</div>
+    <div class="sr-verdict" data-i18n="sr.verdict">Factory <span data-i18n="sr.verdict.span">operational</span> —<br>but immediate action required today.</div>
+    <div class="sr-verdict-sub" data-i18n="sr.verdict.sub">Output +7.7% vs yesterday. Line 3 down 38 mins. OEE below target by 11pt. AEON order at risk of delay.</div>
+    <div class="sr-score-row">
+      <div class="sr-score-big" id="sr-score-num">0</div>
+      <div class="sr-score-meta">
+        <div class="sr-score-label" data-i18n="sr.score.label">Today's Operation Score</div>
+        <div class="sr-score-bar"><div class="sr-score-fill" id="sr-score-bar" style="width:0%"></div></div>
+        <div class="sr-score-note" id="sr-score-note" data-i18n="sr.score.calc">Calculating...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 KPI NHANH -->
+  <div class="sr-kpi-strip">
+    <div class="sr-kpi ok">
+      <div class="sr-kpi-name" data-i18n="kpi.output2">Output</div>
+      <div class="sr-kpi-val"><span class="count-up" data-target="18420">0</span></div>
+      <div class="sr-kpi-delta">↑ +7.7%</div>
+    </div>
+    <div class="sr-kpi warn">
+      <div class="sr-kpi-name">OEE</div>
+      <div class="sr-kpi-val">74%</div>
+      <div class="sr-kpi-delta">↓ −11pt</div>
+    </div>
+    <div class="sr-kpi bad">
+      <div class="sr-kpi-name" data-i18n="kpi.downtime">Downtime</div>
+      <div class="sr-kpi-val">83<span data-i18n="unit.minshort">m</span></div>
+      <div class="sr-kpi-delta">↑ +43m</div>
+    </div>
+    <div class="sr-kpi ok">
+      <div class="sr-kpi-name" data-i18n="kpi.defect">Defect Rate</div>
+      <div class="sr-kpi-val">0.8%</div>
+      <div class="sr-kpi-delta" data-i18n="lbl.ontarget">✓ On Target</div>
+    </div>
+    <div class="sr-kpi warn">
+      <div class="sr-kpi-name" data-i18n="kpi.delivery">Delivery</div>
+      <div class="sr-kpi-val">81%</div>
+      <div class="sr-kpi-delta">↓ −14pt</div>
+    </div>
+    <div class="sr-kpi ok">
+      <div class="sr-kpi-name" data-i18n="sr.kpi.orders">Monthly Orders</div>
+      <div class="sr-kpi-val">9</div>
+      <div class="sr-kpi-delta" data-i18n="sr.kpi.attention">3 need attention</div>
+    </div>
+  </div>
+
+  <!-- HEALTH 4 LINE -->
+  <div class="sr-section-head">
+    <div class="sr-section-num amber">②</div>
+    <div class="sr-section-title" data-i18n="sr.sec2">Production Line Status</div>
+  </div>
+  <div class="sr-lines">
+    <div class="sr-line run">
+      <div class="sr-line-name">Line 1</div>
+      <div class="sr-line-oee">82%</div>
+      <div class="sr-line-status">▶ OK</div>
+    </div>
+    <div class="sr-line run">
+      <div class="sr-line-name">Line 2</div>
+      <div class="sr-line-oee">79%</div>
+      <div class="sr-line-status">▶ OK</div>
+    </div>
+    <div class="sr-line stop">
+      <div class="sr-line-name">Line 3</div>
+      <div class="sr-line-oee">61%</div>
+      <div class="sr-line-status" data-i18n="lbl.down">⊗ DOWN</div>
+    </div>
+    <div class="sr-line warn">
+      <div class="sr-line-name">Line 4</div>
+      <div class="sr-line-oee">72%</div>
+      <div class="sr-line-status" data-i18n="lbl.caution">⚠ CAUTION</div>
+    </div>
+  </div>
+
+  <!-- SPARKLINE TUẦN -->
+  <div class="sr-sparkline-wrap">
+    <div class="sr-spark-head">
+      <div class="sr-spark-title" data-i18n="sr.spark.title">Output — Last 7 Days</div>
+      <div class="badge g" data-i18n="week.avg">Avg: 18,254 units</div>
+    </div>
+    <div class="chart-svg-wrap" style="height:80px;" id="sr-spark-chart"></div>
+    <div class="chart-xlabs" id="sr-spark-xlabs"></div>
+  </div>
+
+  <!-- VIỆC CẦN LÀM NGAY -->
+  <div class="sr-section-head">
+    <div class="sr-section-num red">①</div>
+    <div class="sr-section-title" data-i18n="sr.sec1">Actions Required Now</div>
+  </div>
+
+  <div class="sr-action critical">
+    <div class="sr-action-tag" data-i18n="sr.act1.tag">🚨 Priority 1 — Critical</div>
+    <div class="sr-action-title" data-i18n="sr.act1.title">Confirm ETA for Line 3 Repair</div>
+    <div class="sr-action-body" data-i18n="sr.act1.body">Technician Minh working on thermal sensor since 06:32. If not restored by 09:00 → shift AEON order to Line 1 (speed up) or renegotiate delivery date.</div>
+    <span class="sr-action-time" data-i18n="sr.act1.time">Deadline: 08:00 today</span>
+  </div>
+
+  <div class="sr-action warning">
+    <div class="sr-action-tag" data-i18n="sr.act2.tag">⚠ Priority 2 — Today</div>
+    <div class="sr-action-title" data-i18n="sr.act2.title">Emergency OEE Meeting with Production Team</div>
+    <div class="sr-action-body" data-i18n="sr.act2.body">OEE below target 4 consecutive days (74% vs 85%). Root cause analysis needed. Line 3 sensor failure twice in 7 days — preventive maintenance plan required.</div>
+    <span class="sr-action-time" data-i18n="sr.act2.time">Deadline: 10:00 today</span>
+  </div>
+
+  <div class="sr-action warning">
+    <div class="sr-action-tag" data-i18n="sr.act3.tag">⚠ Priority 3 — Monitor</div>
+    <div class="sr-action-title" data-i18n="sr.act3.title">AEON Order 3,200 cartons — Due 13/03</div>
+    <div class="sr-action-body" data-i18n="sr.act3.body">Progress 61% — delay risk if Line 3 stays down. OpenClaw is monitoring and will auto-alert via Telegram if progress drops below safe threshold.</div>
+    <span class="sr-action-time" data-i18n="sr.act3.time">Deadline: 13/03/2026</span>
+  </div>
+
+  <!-- DỰ BÁO -->
+  <div class="sr-section-head" style="margin-top:4px;">
+    <div class="sr-section-num jade">③</div>
+    <div class="sr-section-title" data-i18n="sr.sec3">Forecast & Opportunities</div>
+  </div>
+
+  <div class="sr-forecast">
+    <div class="sr-forecast-label" data-i18n="sr.forecast.label">⚡ March Forecast — If Current Trend Holds</div>
+    <div class="sr-forecast-grid">
+      <div class="sr-forecast-item">
+        <div class="sr-forecast-val">510K</div>
+        <div class="sr-forecast-lbl" data-i18n="sr.fc1">Units / month</div>
+      </div>
+      <div class="sr-forecast-item">
+        <div class="sr-forecast-val">+8.5%</div>
+        <div class="sr-forecast-lbl" data-i18n="sr.fc2">Above target</div>
+      </div>
+      <div class="sr-forecast-item">
+        <div class="sr-forecast-val">77.2%</div>
+        <div class="sr-forecast-lbl" data-i18n="lbl.avgoee">Avg OEE</div>
+      </div>
+      <div class="sr-forecast-item">
+        <div class="sr-forecast-val">~95%</div>
+        <div class="sr-forecast-lbl" data-i18n="lbl.ontimeorders">On-time orders</div>
+      </div>
+    </div>
+    <div class="sr-forecast-cond" data-i18n="sr.forecast.cond">
+      <strong>Condition:</strong> Line 3 recovers OEE to 80%+ and Lines 1–2 push 5% extra capacity. March is the 3rd consecutive month of improvement across all metrics.
+    </div>
+  </div>
+
+  <!-- AI SIGNALS -->
+  <div class="sr-section-head">
+    <div class="sr-section-num blue">④</div>
+    <div class="sr-section-title" data-i18n="sr.sec4">OpenClaw AI — Key Signals</div>
+  </div>
+  <div class="sr-ai">
+    <div class="sr-ai-head">
+      <div class="sr-ai-icon">🤖</div>
+      <div class="sr-ai-name">OpenClaw · Auto Analysis</div>
+    </div>
+    <div class="sr-ai-item">
+      <div class="sr-ai-dot"></div>
+      <div class="sr-ai-txt" data-i18n="sr.ai1"><strong>Line 3 Pattern:</strong> Stopped twice in 7 days, both in 06:00–08:00 window. Recommend thermal sensor maintenance before 06:00 next weekend. Estimated cost: 2.4M VND.</div>
+    </div>
+    <div class="sr-ai-item">
+      <div class="sr-ai-dot"></div>
+      <div class="sr-ai-txt" data-i18n="sr.ai2"><strong>Automation today:</strong> CEO report sent at 07:00, Line 3 alert to 5 people within 30 seconds, monitoring 3 urgent orders every 30 minutes.</div>
+    </div>
+    <div class="sr-ai-item">
+      <div class="sr-ai-dot"></div>
+      <div class="sr-ai-txt" data-i18n="sr.ai3"><strong>This month ROI:</strong> Saved ~90 hours of manual reporting. System cost: 1.5M VND/month.</div>
+    </div>
+  </div>
+
+  <!-- POSITIVE -->
+  <div class="sr-action good">
+    <div class="sr-action-tag" data-i18n="sr.act4.tag">✓ Highlights Today</div>
+    <div class="sr-action-title" data-i18n="sr.act4.title">Lines 1 &amp; 2 running stable — Defect rate 0.8% on target</div>
+    <div class="sr-action-body" data-i18n="sr.act4.body">Output up 7.7% vs yesterday. March showing improvement across all metrics. If Line 3 is resolved early, today can still hit 90%+ of daily target.</div>
+    <span class="sr-action-time" data-i18n="sr.act4.time">Keep it up</span>
+  </div>
+
+  <div class="sr-stamp" id="sr-stamp">Generated by OpenClaw · LifesFood Intelligence · 11/03/2026</div>
+</div>
+
+</div><!-- /z1 -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="ni sr-ni active" data-nav="summary"><div class="ni-icon">⚡</div><div class="ni-lbl" data-i18n="tab.summary.short">Summary</div></div>
+  <div class="ni" data-nav="day"><div class="ni-icon">☀️</div><div class="ni-lbl" data-i18n="tab.day.short">Today</div></div>
+  <div class="ni" data-nav="week"><div class="ni-icon">📅</div><div class="ni-lbl" data-i18n="tab.week.short">Week</div></div>
+  <div class="ni" data-nav="month"><div class="ni-icon">📊</div><div class="ni-lbl" data-i18n="tab.month.short">Month</div></div>
+  <div class="ni" data-nav="line"><div class="ni-icon">🏭</div><div class="ni-lbl" data-i18n="tab.line.short">4 Lines</div></div>
+  <div class="ni" data-nav="order"><div class="ni-icon">📦</div><div class="ni-lbl" data-i18n="tab.order.short">Orders</div></div>
+  <div class="ni oc-ni" data-nav="oc"><div class="ni-icon">🤖</div><div class="ni-lbl">OpenClaw</div></div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ── HERO FLASH ──
+// Fade is handled entirely by CSS animation (heroFade)
+
+// ── i18n ──
+const LANGS = {
+  en: {
+    'hero.sub':'Factory Intelligence System',
+    'brand.role':'Hai Liight · Factory Director',
+    'tab.summary':'⚡ Summary','tab.day':'☀️ Today','tab.week':'📅 Week',
+    'tab.month':'📊 Month','tab.line':'🏭 4 Lines','tab.order':'📦 Orders','tab.oc':'🤖 OpenClaw',
+    'tab.summary.short':'Summary','tab.day.short':'Today','tab.week.short':'Week',
+    'tab.month.short':'Month','tab.line.short':'4 Lines','tab.order.short':'Orders',
+    'alert.title':'Line 3 down 38 mins — immediate action needed',
+    'alert.body':'Filling machine thermal sensor · Since 06:32 · Tech Minh on it · Affects AEON order 13/03',
+    'day.kpi':"Today's KPI",'kpi.output':"Today's Output",'unit.jar':'jars',
+    'lbl.target':'TARGET','kpi.yesterday':'Yesterday: 17,100 units',
+    'kpi.oee.target':'Target 85%','kpi.downtime':'Downtime','unit.min':'min',
+    'kpi.downtime.target':'Target <40','kpi.defect':'Defect Rate',
+    'kpi.defect.target':'Target <1.5%','lbl.ontarget':'✓ On Target',
+    'kpi.delivery':'Order Delivery','kpi.delivery.target':'Target 95%',
+    'day.hourly':'Hourly Output','day.hourly.title':'Output / Hour — 4 Lines Combined',
+    'day.shift':'Morning Shift · Live','lbl.forecast':'Forecast',
+    'day.issues':'Issues & Priorities','day.issues.title':'Action Required Today',
+    'day.issues.count':'3 issues',
+    'issue1.name':'Line 3 down — thermal sensor','issue1.sub':'Tech Minh · Repairing · 06:32','issue1.val':'38 min',
+    'issue2.name':'Vinmart Order late 12/03','issue2.sub':'LFYN-001 · 2,400 cartons','issue2.val':'2 days left',
+    'issue3.name':'OEE below target 4 consecutive days','issue3.sub':'74% vs target 85%',
+    'day.checklist':'Morning Shift Checklist','day.checklist.title':'Director Checklist · Morning Shift',
+    'lbl.done':'done','lbl.done2':'Done','lbl.urgent':'Urgent','lbl.today':'Today','lbl.normal':'Normal',
+    'chk1.main':'Approve daily production plan','chk1.sub':'06:00 · Approved',
+    'chk2.main':'Check raw material inventory','chk2.sub':'06:15 · Central warehouse',
+    'chk3.main':'Shift handover briefing — 4 lines','chk3.sub':'06:30 · Supervisor',
+    'chk4.main':'Report Line 3 incident to Management','chk4.sub':'07:10 · Auto-sent by OpenClaw',
+    'chk5.main':'Confirm ETA for Line 3 Repair','chk5.sub':'Due 08:00 · Tech Minh',
+    'chk6.main':'Emergency OEE meeting with production','chk6.sub':'Due 10:00 · Meeting Room A',
+    'chk7.main':"Review next week's orders",'chk7.sub':'Before 14:00 · Sales + Production',
+    'day.oc':"OpenClaw — Today's Automation",
+    'oc.running4':'Running 4 tasks · Today',
+    'oct1.name':'Sync KPI from Google Sheet — 4 Lines','oct1.sub':'Every 15 min · Last: 3 min ago',
+    'oct2.name':'Line 3 incident detected → Telegram alert','oct2.sub':'06:32 · Sent to 5 people · Automatic',
+    'oct3.name':'CEO report every day at 07:00','oct3.sub':'PDF 8 pages · Email + Telegram',
+    'oct4.name':'Monitor Vinmart order → delay alert','oct4.sub':'Running continuously · Alerted at 05:45',
+    'oct5.name':'Downtime alert → Telegram immediately','oct5.sub':'Trigger: downtime > 10 min · 5 recipients',
+    'oct6.sub':'PDF 8 pages · Email + Telegram · Sent today',
+    'oct7.name':'Monitor urgent order progress','oct7.sub':'Every 30 min · AEON + Vinmart + Co.op',
+    'oct8.name':'Preventive maintenance forecast — Line 4','oct8.sub':'Pattern matching · 48h advance warning',
+    'oct9.name':'Weekly summary → send Friday 17:00','oct9.sub':'PDF + Excel + Telegram to Management',
+    'oc.runall':'⚡ Run all tasks now',
+    'week.title':'Week 10 Summary','lbl.totalunits':'Total units','lbl.avgoee':'Avg OEE',
+    'week.daily':'Daily Performance','week.7days':'7 days','lbl.day':'DAY',
+    'week.wed':'Wed · 04/03','week.thu':'Thu · 05/03','week.fri':'Fri · 06/03',
+    'week.sat':'Sat · 07/03','week.sun':'Sun · 08/03','week.mon':'Mon · 09/03','week.tue':'Tue · 10/03',
+    'week.output7':'7-Day Output','week.avg':'Avg: 18,254 units/day',
+    'week.downtime':'Weekly Downtime by Line','week.downtime.total':'412 min total',
+    'unit.84min':'84 min','unit.110min':'110 min','unit.148min':'148 min','unit.70min':'70 min',
+    'week.review':'Weekly Review','ins.strengths':'✓ Strengths','ins.improve':'✗ Areas to Improve',
+    'week.ins1.txt':'Line 1 running stable, OEE at 82% — highest of 4 lines',
+    'week.ins1.detail':'Lowest downtime this week: 84 min. Defect rate 0.6% under control.',
+    'week.ins2.txt':'Line 3 highest downtime: 148 min this week',
+    'week.ins2.detail':'Temperature sensor failed 2 times in 7 days. Scheduled maintenance or replacement needed.',
+    'week.ins3.txt':'Pattern: Line 3 typically stops during peak hours 06:00–08:00',
+    'week.ins3.detail':'Recommendation: maintain thermal sensors on Lines 3 & 4 before 06:00 next weekend. Estimated cost: 2.4M VND.',
+    'month.title':'March 2026','month.range':'Day 1–11','lbl.ontimeorders':'On-time orders',
+    'month.trend':'10-Day Output Trend','month.march3':'Month 3','kpi.output2':'Output',
+    'month.compare':'Month Comparison','lbl.metric':'METRIC',
+    'month.avgoutput':'Avg output/day','month.totaldown':'Total downtime',
+    'ins.positive':'📈 Positive Trend','ins.forecast':'🤖 Monthly Forecast',
+    'month.ins1.txt':'March improving across all metrics vs February',
+    'month.ins1.detail':'OEE up 1.4pt, downtime down 51%. This is the 3rd consecutive month of improvement.',
+    'month.ins2.txt':'If trend holds: 510,000 units/month — exceeds plan by 8.5%',
+    'month.ins2.detail':'Condition: Line 3 needs to recover OEE to 80%+. Recommend pushing Lines 1 & 2 to +5% capacity.',
+    'line.status':'4-Line Status','lbl.realtime':'Real-time',
+    'line1.prod':'LFYN-001 · 4,800 units/shift · Morning',
+    'line2.prod':'LFYT-002 · 4,500 units/shift · Morning',
+    'line3.prod':'LFNC-003 · Down since 06:32 · Tech on it',
+    'line4.prod':'LFNC-004 · 3,800 units/shift · Morning',
+    'lbl.running':'▶ RUNNING','lbl.stopped':'⊗ STOPPED','lbl.caution':'⚠ CAUTION','lbl.down':'⊗ DOWN',
+    'lbl.unitstoday':'Units today','unit.minshort':'m','lbl.defect':'Defect','lbl.progress':'Daily target progress',
+    'ins.toppriority':'🚨 Top Priority',
+    'line.ins1.txt':'Line 3: must recover before 09:00 to protect AEON order',
+    'line.ins1.detail':'Shortfall ~1,360 units vs target. If no recovery: switch to Line 1 speed-up or renegotiate delivery.',
+    'order.title':'Active Orders','order.total':'Total Orders','unit.order':'orders',
+    'order.ontime':'On-Time','order.ontime.target':'Target 95%',
+    'order.list':'Order List','order.attention':'3 orders need attention',
+    'ord.customer':'Customer / SKU','ord.qty':'Qty (cartons)','ord.due':'Due Date',
+    'ord.progress':'Progress','ord.priority':'Priority',
+    'ins.highrisk':'🚨 High Risk','ins.ocmon':'🤖 OpenClaw Monitoring',
+    'order.ins1.txt':'AEON order 13/03: Line 3 down → high delay risk',
+    'order.ins1.detail':'If Line 3 not restored by 09:00, switch to Line 1 speed-up or renegotiate with AEON.',
+    'order.ins2.txt':'Auto-updating 3 urgent orders every 30 minutes',
+    'order.ins2.detail':'Will send Telegram alert to Hai Liight if progress drops below safe threshold. Delivery summary report at 17:00.',
+    'oc.subtitle':'Factory Automation','oc.activetasks':'Active tasks','oc.reports':'Monthly reports',
+    'oc.sendcmd':'Send Command to AI Agent','oc.natural':'Natural language',
+    'oc.placeholder':'E.g. Generate PDF report for 4 lines and email CEO...',
+    'lbl.send':'SEND','oc.cmd1':'Daily report','oc.cmd2':'Alert downtime','oc.cmd3':'OEE analysis','oc.cmd4':'Order progress',
+    'oc.selfhosted':'All running automatically · Self-hosted',
+    'oc.costs':'Actual Monthly Costs','oc.costs.sub':'Mostly free','oc.vps':'VPS server 24/7',
+    'oc.api.sub':'Auto analysis + reporting','lbl.low':'Low','lbl.moderate':'Moderate',
+    'oc.total':'Total / month','ins.roi':'💡 Real ROI',
+    'oc.ins1.txt':'1.5M VND/month replaces 3–5 hours of manual reporting daily',
+    'oc.ins1.detail':'Estimated savings: 60–90 hours/month for Director and management team. OpenClaw detected Line 3 incident at 06:32 and alerted via Telegram in <30 seconds.',
+    'sr.label':'Executive Summary Report',
+    'sr.verdict':'Factory <span>operational</span> —<br>but immediate action required today.',
+    'sr.verdict.sub':'Output +7.7% vs yesterday. Line 3 down 38 mins. OEE below target by 11pt. AEON order at risk of delay.',
+    'sr.score.label':"Today's Operation Score",'sr.score.calc':'Calculating...',
+    'sr.score.note':'Needs improvement — Line 3 & OEE are top priority',
+    'sr.sec1':'Actions Required Now','sr.sec2':'Production Line Status',
+    'sr.sec3':'Forecast & Opportunities','sr.sec4':'OpenClaw AI — Key Signals',
+    'sr.kpi.orders':'Monthly Orders','sr.kpi.attention':'3 need attention',
+    'sr.spark.title':'Output — Last 7 Days',
+    'sr.act1.tag':'🚨 Priority 1 — Critical','sr.act1.title':'Confirm ETA for Line 3 Repair',
+    'sr.act1.body':'Technician Minh working on thermal sensor since 06:32. If not restored by 09:00 → shift AEON order to Line 1 (speed up) or renegotiate delivery date.',
+    'sr.act1.time':'Deadline: 08:00 today',
+    'sr.act2.tag':'⚠ Priority 2 — Today','sr.act2.title':'Emergency OEE Meeting with Production Team',
+    'sr.act2.body':'OEE below target 4 consecutive days (74% vs 85%). Root cause analysis needed. Line 3 sensor failure twice in 7 days — preventive maintenance plan required.',
+    'sr.act2.time':'Deadline: 10:00 today',
+    'sr.act3.tag':'⚠ Priority 3 — Monitor','sr.act3.title':'AEON Order 3,200 cartons — Due 13/03',
+    'sr.act3.body':'Progress 61% — delay risk if Line 3 stays down. OpenClaw is monitoring and will auto-alert via Telegram if progress drops below safe threshold.',
+    'sr.act3.time':'Deadline: 13/03/2026',
+    'sr.forecast.label':'⚡ March Forecast — If Current Trend Holds',
+    'sr.fc1':'Units / month','sr.fc2':'Above target',
+    'sr.forecast.cond':'<strong>Condition:</strong> Line 3 recovers OEE to 80%+ and Lines 1–2 push 5% extra capacity. March is the 3rd consecutive month of improvement across all metrics.',
+    'sr.ai1':'<strong>Line 3 Pattern:</strong> Stopped twice in 7 days, both in 06:00–08:00 window. Recommend thermal sensor maintenance before 06:00 next weekend. Estimated cost: 2.4M VND.',
+    'sr.ai2':'<strong>Automation today:</strong> CEO report sent at 07:00, Line 3 alert to 5 people within 30 seconds, monitoring 3 urgent orders every 30 minutes.',
+    'sr.ai3':'<strong>This month ROI:</strong> Saved ~90 hours of manual reporting. System cost: 1.5M VND/month.',
+    'sr.act4.tag':'✓ Highlights Today',
+    'sr.act4.title':'Lines 1 & 2 running stable — Defect rate 0.8% on target',
+    'sr.act4.body':'Output up 7.7% vs yesterday. March showing improvement across all metrics. If Line 3 is resolved early, today can still hit 90%+ of daily target.',
+    'sr.act4.time':'Keep it up',
+    'shift.morning':'Morning Shift',
+  },
+  vi: {
+    'hero.sub':'Hệ Thống Thông Minh Nhà Máy',
+    'brand.role':'Hai Liight · Giám Đốc Sản Xuất',
+    'tab.summary':'⚡ Tổng Hợp','tab.day':'☀️ Hôm Nay','tab.week':'📅 Tuần',
+    'tab.month':'📊 Tháng','tab.line':'🏭 4 Dây Chuyền','tab.order':'📦 Đơn Hàng','tab.oc':'🤖 OpenClaw',
+    'tab.summary.short':'Tổng Hợp','tab.day.short':'Hôm Nay','tab.week.short':'Tuần',
+    'tab.month.short':'Tháng','tab.line.short':'4 DC','tab.order.short':'Đơn',
+    'alert.title':'Dây chuyền 3 dừng 38 phút — cần xử lý ngay',
+    'alert.body':'Cảm biến nhiệt máy rót · Từ 06:32 · KT Minh đang xử lý · Ảnh hưởng đơn AEON 13/03',
+    'day.kpi':'KPI Hôm Nay','kpi.output':'Sản Lượng Hôm Nay','unit.jar':'hũ',
+    'lbl.target':'KẾ HOẠCH','kpi.yesterday':'Hôm qua: 17.100 hũ',
+    'kpi.oee.target':'Mục tiêu 85%','kpi.downtime':'Thời Gian Dừng','unit.min':'ph',
+    'kpi.downtime.target':'Mục tiêu <40','kpi.defect':'Tỷ Lệ Lỗi',
+    'kpi.defect.target':'Mục tiêu <1.5%','lbl.ontarget':'✓ Đạt Mục Tiêu',
+    'kpi.delivery':'Giao Hàng ĐH','kpi.delivery.target':'Mục tiêu 95%',
+    'day.hourly':'Sản Lượng Theo Giờ','day.hourly.title':'Sản Lượng / Giờ — 4 Dây Chuyền',
+    'day.shift':'Ca Sáng · Trực Tiếp','lbl.forecast':'Dự Báo',
+    'day.issues':'Sự Cố & Ưu Tiên','day.issues.title':'Cần Xử Lý Hôm Nay',
+    'day.issues.count':'3 vấn đề',
+    'issue1.name':'DC3 dừng — cảm biến nhiệt','issue1.sub':'KT Minh · Đang sửa · 06:32','issue1.val':'38 ph',
+    'issue2.name':'Đơn Vinmart trễ 12/03','issue2.sub':'LFYN-001 · 2.400 thùng','issue2.val':'Còn 2 ngày',
+    'issue3.name':'OEE dưới mục tiêu 4 ngày liên tiếp','issue3.sub':'74% so với mục tiêu 85%',
+    'day.checklist':'Checklist Ca Sáng','day.checklist.title':'Checklist Giám Đốc · Ca Sáng',
+    'lbl.done':'xong','lbl.done2':'Hoàn Thành','lbl.urgent':'Khẩn Cấp','lbl.today':'Hôm Nay','lbl.normal':'Bình Thường',
+    'chk1.main':'Duyệt kế hoạch sản xuất ngày','chk1.sub':'06:00 · Đã duyệt',
+    'chk2.main':'Kiểm tra tồn kho nguyên liệu','chk2.sub':'06:15 · Kho trung tâm',
+    'chk3.main':'Giao ca — 4 dây chuyền','chk3.sub':'06:30 · Trưởng ca',
+    'chk4.main':'Báo cáo sự cố DC3 lên Ban Giám Đốc','chk4.sub':'07:10 · OpenClaw tự gửi',
+    'chk5.main':'Xác nhận thời gian hoàn thành sửa DC3','chk5.sub':'Hạn 08:00 · KT Minh',
+    'chk6.main':'Họp khẩn về OEE với bộ phận sản xuất','chk6.sub':'Hạn 10:00 · Phòng họp A',
+    'chk7.main':'Xem xét đơn hàng tuần tới','chk7.sub':'Trước 14:00 · Kinh doanh + Sản xuất',
+    'day.oc':'OpenClaw — Tự Động Hóa Hôm Nay',
+    'oc.running4':'Đang chạy 4 task · Hôm nay',
+    'oct1.name':'Đọc KPI từ Google Sheet — 4 DC','oct1.sub':'Mỗi 15 phút · Lần cuối: 3 ph trước',
+    'oct2.name':'DC3 sự cố → cảnh báo Telegram','oct2.sub':'06:32 · Gửi 5 người · Tự động',
+    'oct3.name':'Tạo báo cáo CEO lúc 07:00','oct3.sub':'PDF 8 trang · Email + Telegram',
+    'oct4.name':'Giám sát đơn Vinmart → cảnh báo trễ','oct4.sub':'Chạy liên tục · Đã cảnh báo lúc 05:45',
+    'oct5.name':'Cảnh báo dừng chuyền → Telegram ngay','oct5.sub':'Kích hoạt: dừng > 10 ph · 5 người nhận',
+    'oct6.sub':'PDF 8 trang · Email + Telegram · Đã gửi hôm nay',
+    'oct7.name':'Giám sát tiến độ đơn hàng khẩn','oct7.sub':'Mỗi 30 ph · AEON + Vinmart + Co.op',
+    'oct8.name':'Dự báo bảo trì phòng ngừa DC4','oct8.sub':'Pattern matching · Cảnh báo trước 48h',
+    'oct9.name':'Tổng kết tuần → gửi thứ 6 lúc 17:00','oct9.sub':'PDF + Excel + Telegram đến BGĐ',
+    'oc.runall':'⚡ Chạy tất cả task ngay',
+    'week.title':'Tổng Kết Tuần 10','lbl.totalunits':'Tổng sản lượng','lbl.avgoee':'OEE TB',
+    'week.daily':'Hiệu Suất Theo Ngày','week.7days':'7 ngày','lbl.day':'NGÀY',
+    'week.wed':'T4 · 04/03','week.thu':'T5 · 05/03','week.fri':'T6 · 06/03',
+    'week.sat':'T7 · 07/03','week.sun':'CN · 08/03','week.mon':'T2 · 09/03','week.tue':'T3 · 10/03',
+    'week.output7':'Sản Lượng 7 Ngày','week.avg':'TB: 18.254 hũ/ngày',
+    'week.downtime':'Thời Gian Dừng Theo DC','week.downtime.total':'412 ph tổng cộng',
+    'unit.84min':'84 ph','unit.110min':'110 ph','unit.148min':'148 ph','unit.70min':'70 ph',
+    'week.review':'Nhận Xét Tuần','ins.strengths':'✓ Điểm Mạnh','ins.improve':'✗ Cần Cải Thiện',
+    'week.ins1.txt':'DC1 vận hành ổn định, OEE 82% — cao nhất trong 4 dây chuyền',
+    'week.ins1.detail':'Thời gian dừng thấp nhất tuần này: 84 ph. Tỷ lệ lỗi 0.6% kiểm soát tốt.',
+    'week.ins2.txt':'DC3 dừng nhiều nhất: 148 ph tuần này',
+    'week.ins2.detail':'Cảm biến nhiệt độ lỗi 2 lần trong 7 ngày. Cần bảo trì định kỳ hoặc thay mới.',
+    'week.ins3.txt':'Quy luật: DC3 thường dừng trong khung giờ cao điểm 06:00–08:00',
+    'week.ins3.detail':'Khuyến nghị: bảo trì cảm biến nhiệt DC3 & DC4 trước 06:00 cuối tuần tới. Chi phí ước tính: 2.4M VND.',
+    'month.title':'Tháng 3/2026','month.range':'Ngày 1–11','lbl.ontimeorders':'Đơn đúng hạn',
+    'month.trend':'Xu Hướng Sản Lượng 10 Ngày','month.march3':'Tháng 3','kpi.output2':'Sản Lượng',
+    'month.compare':'So Sánh Tháng','lbl.metric':'CHỈ SỐ',
+    'month.avgoutput':'Sản lượng TB/ngày','month.totaldown':'Tổng thời gian dừng',
+    'ins.positive':'📈 Xu Hướng Tích Cực','ins.forecast':'🤖 Dự Báo Tháng',
+    'month.ins1.txt':'Tháng 3 cải thiện toàn bộ chỉ số so với tháng 2',
+    'month.ins1.detail':'OEE tăng 1.4pt, thời gian dừng giảm 51%. Đây là tháng thứ 3 liên tiếp cải thiện.',
+    'month.ins2.txt':'Nếu xu hướng duy trì: 510.000 hũ/tháng — vượt kế hoạch 8.5%',
+    'month.ins2.detail':'Điều kiện: DC3 cần phục hồi OEE về 80%+. Đề xuất đẩy DC1 & DC2 thêm 5% công suất.',
+    'line.status':'Trạng Thái 4 Dây Chuyền','lbl.realtime':'Thời gian thực',
+    'line1.prod':'LFYN-001 · 4.800 hũ/ca · Ca Sáng',
+    'line2.prod':'LFYT-002 · 4.500 hũ/ca · Ca Sáng',
+    'line3.prod':'LFNC-003 · Dừng từ 06:32 · KT đang xử lý',
+    'line4.prod':'LFNC-004 · 3.800 hũ/ca · Ca Sáng',
+    'lbl.running':'▶ ĐANG CHẠY','lbl.stopped':'⊗ ĐÃ DỪNG','lbl.caution':'⚠ CHÚ Ý','lbl.down':'⊗ DỪNG',
+    'lbl.unitstoday':'Sản lượng hôm nay','unit.minshort':'ph','lbl.defect':'Lỗi','lbl.progress':'Tiến độ mục tiêu ngày',
+    'ins.toppriority':'🚨 Ưu Tiên Số 1',
+    'line.ins1.txt':'DC3: phải phục hồi trước 09:00 để bảo vệ đơn AEON',
+    'line.ins1.detail':'Thiếu ~1.360 hũ so với kế hoạch. Nếu không phục hồi: chuyển sang DC1 chạy nhanh hơn hoặc đàm phán lại giao hàng.',
+    'order.title':'Đơn Hàng Đang Thực Hiện','order.total':'Tổng Đơn Hàng','unit.order':'đơn',
+    'order.ontime':'Đúng Hạn','order.ontime.target':'Mục tiêu 95%',
+    'order.list':'Danh Sách Đơn','order.attention':'3 đơn cần theo dõi',
+    'ord.customer':'Khách Hàng / SKU','ord.qty':'SL (thùng)','ord.due':'Ngày Giao',
+    'ord.progress':'Tiến Độ','ord.priority':'Ưu Tiên',
+    'ins.highrisk':'🚨 Nguy Cơ Cao','ins.ocmon':'🤖 OpenClaw Giám Sát',
+    'order.ins1.txt':'Đơn AEON 13/03: DC3 dừng → nguy cơ trễ cao',
+    'order.ins1.detail':'Nếu DC3 không phục hồi trước 09:00, chuyển sang DC1 tăng tốc hoặc đàm phán lại với AEON.',
+    'order.ins2.txt':'Tự động cập nhật 3 đơn khẩn mỗi 30 phút',
+    'order.ins2.detail':'Sẽ gửi cảnh báo Telegram đến Hai Liight nếu tiến độ giảm xuống dưới ngưỡng an toàn. Báo cáo giao hàng lúc 17:00.',
+    'oc.subtitle':'Tự Động Hóa Nhà Máy','oc.activetasks':'Task đang chạy','oc.reports':'Báo cáo/tháng',
+    'oc.sendcmd':'Gửi Lệnh Cho AI Agent','oc.natural':'Ngôn ngữ tự nhiên',
+    'oc.placeholder':'VD: Tạo báo cáo PDF 4 dây chuyền và gửi email CEO...',
+    'lbl.send':'GỬI','oc.cmd1':'Báo cáo ngày','oc.cmd2':'Cảnh báo dừng','oc.cmd3':'Phân tích OEE','oc.cmd4':'Tiến độ đơn',
+    'oc.selfhosted':'Tất cả chạy tự động · Self-hosted',
+    'oc.costs':'Chi Phí Thực Tế Hàng Tháng','oc.costs.sub':'Gần như miễn phí','oc.vps':'Máy chủ VPS 24/7',
+    'oc.api.sub':'Phân tích & báo cáo tự động','lbl.low':'Thấp','lbl.moderate':'Trung Bình',
+    'oc.total':'Tổng / tháng','ins.roi':'💡 ROI Thực Tế',
+    'oc.ins1.txt':'1.5M VND/tháng thay thế 3–5 giờ báo cáo thủ công mỗi ngày',
+    'oc.ins1.detail':'Tiết kiệm ước tính: 60–90 giờ/tháng cho Giám đốc và đội quản lý. OpenClaw phát hiện sự cố DC3 lúc 06:32 và gửi cảnh báo Telegram trong <30 giây.',
+    'sr.label':'Báo Cáo Tổng Kết Điều Hành',
+    'sr.verdict':'Nhà máy <span>hoạt động</span> —<br>nhưng cần hành động ngay hôm nay.',
+    'sr.verdict.sub':'Sản lượng +7.7% so với hôm qua. DC3 dừng 38 ph. OEE thấp hơn mục tiêu 11pt. Đơn AEON có nguy cơ trễ.',
+    'sr.score.label':'Điểm Vận Hành Hôm Nay','sr.score.calc':'Đang tính...',
+    'sr.score.note':'Cần cải thiện — DC3 & OEE là ưu tiên hàng đầu',
+    'sr.sec1':'Hành Động Cần Làm Ngay','sr.sec2':'Trạng Thái Dây Chuyền Sản Xuất',
+    'sr.sec3':'Dự Báo & Cơ Hội','sr.sec4':'OpenClaw AI — Tín Hiệu Quan Trọng',
+    'sr.kpi.orders':'Đơn Hàng Tháng','sr.kpi.attention':'3 cần theo dõi',
+    'sr.spark.title':'Sản Lượng — 7 Ngày Qua',
+    'sr.act1.tag':'🚨 Ưu Tiên 1 — Khẩn Cấp','sr.act1.title':'Xác nhận thời gian hoàn thành sửa DC3',
+    'sr.act1.body':'KT Minh đang xử lý cảm biến nhiệt từ 06:32. Nếu chưa phục hồi trước 09:00 → chuyển đơn AEON sang DC1 (tăng tốc) hoặc đàm phán lại ngày giao.',
+    'sr.act1.time':'Hạn chót: 08:00 hôm nay',
+    'sr.act2.tag':'⚠ Ưu Tiên 2 — Hôm Nay','sr.act2.title':'Họp khẩn OEE với đội sản xuất',
+    'sr.act2.body':'OEE dưới mục tiêu 4 ngày liên tiếp (74% vs 85%). Cần phân tích nguyên nhân gốc rễ. Cảm biến DC3 hỏng 2 lần trong 7 ngày — cần kế hoạch bảo trì phòng ngừa.',
+    'sr.act2.time':'Hạn chót: 10:00 hôm nay',
+    'sr.act3.tag':'⚠ Ưu Tiên 3 — Theo Dõi','sr.act3.title':'Đơn AEON 3.200 thùng — Giao 13/03',
+    'sr.act3.body':'Tiến độ 61% — nguy cơ trễ nếu DC3 tiếp tục dừng. OpenClaw đang giám sát và sẽ tự cảnh báo Telegram nếu tiến độ giảm xuống dưới ngưỡng an toàn.',
+    'sr.act3.time':'Hạn chót: 13/03/2026',
+    'sr.forecast.label':'⚡ Dự Báo Tháng 3 — Nếu Xu Hướng Duy Trì',
+    'sr.fc1':'Hũ / tháng','sr.fc2':'Vượt kế hoạch',
+    'sr.forecast.cond':'<strong>Điều kiện:</strong> DC3 phục hồi OEE về 80%+ và DC1–DC2 đẩy thêm 5% công suất. Tháng 3 là tháng thứ 3 liên tiếp cải thiện toàn bộ chỉ số.',
+    'sr.ai1':'<strong>Quy luật DC3:</strong> Dừng 2 lần trong 7 ngày, cả 2 lần trong khung 06:00–08:00. Khuyến nghị bảo trì cảm biến nhiệt trước 06:00 cuối tuần tới. Chi phí ước tính: 2.4M VND.',
+    'sr.ai2':'<strong>Tự động hóa hôm nay:</strong> Báo cáo CEO gửi lúc 07:00, cảnh báo DC3 đến 5 người trong 30 giây, giám sát 3 đơn khẩn mỗi 30 phút.',
+    'sr.ai3':'<strong>ROI tháng này:</strong> Tiết kiệm ~90 giờ báo cáo thủ công. Chi phí hệ thống: 1.5M VND/tháng.',
+    'sr.act4.tag':'✓ Điểm Sáng Hôm Nay',
+    'sr.act4.title':'DC1 & DC2 vận hành ổn định — Tỷ lệ lỗi 0.8% đạt mục tiêu',
+    'sr.act4.body':'Sản lượng tăng 7.7% so với hôm qua. Tháng 3 đang cải thiện toàn bộ chỉ số. Nếu DC3 được xử lý sớm, hôm nay vẫn có thể đạt 90%+ mục tiêu ngày.',
+    'sr.act4.time':'Tiếp tục phát huy',
+    'shift.morning':'Ca Sáng',
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang){
+  currentLang = lang;
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-vi').classList.toggle('active', lang==='vi');
+  document.documentElement.lang = lang;
+  const t = LANGS[lang];
+  // Update all data-i18n elements (innerHTML for rich text keys)
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(t[key] !== undefined){
+      // Use innerHTML for keys containing HTML tags
+      if(t[key].includes('<')) el.innerHTML = t[key];
+      else el.textContent = t[key];
+    }
+  });
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-ph');
+    if(t[key] !== undefined) el.placeholder = t[key];
+  });
+  // Re-update checklist counter label
+  updateChkCounter();
+}
+
+// ── CLOCK ──
+function tick(){
+  const n=new Date();
+  const p=v=>String(v).padStart(2,'0');
+  document.getElementById('clk').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
+  const daysEN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const daysVI=['CN','T2','T3','T4','T5','T6','T7'];
+  const days = currentLang==='vi' ? daysVI : daysEN;
+  document.getElementById('cld').textContent=days[n.getDay()]+' '+p(n.getDate())+'/'+p(n.getMonth()+1);
+  document.getElementById('today-date').textContent=p(n.getDate())+'/'+p(n.getMonth()+1)+'/'+n.getFullYear();
+}
+setInterval(tick,1000);tick();
+
+// ── NAV ──
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  document.querySelectorAll('.tb').forEach(t=>t.classList.toggle('active',t.dataset.view===id));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));
+  setTimeout(()=>{
+    animateCounters();
+    animateBars();
+    buildLineCharts(id);
+  },50);
+}
+document.querySelectorAll('.tb').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
+document.querySelectorAll('.ni').forEach(n=>n.addEventListener('click',()=>switchView(n.dataset.nav)));
+
+// ── COUNT UP ──
+function countUp(el){
+  if(el.dataset.running)return;
+  el.dataset.running='1';
+  const target=parseInt(el.dataset.target);
+  const duration=1400;
+  const start=performance.now();
+  function step(now){
+    const progress=Math.min((now-start)/duration,1);
+    const ease=1-Math.pow(1-progress,3);
+    const val=Math.floor(ease*target);
+    el.textContent=val>=1000?val.toLocaleString('vi-VN'):val;
+    if(progress<1)requestAnimationFrame(step);
+    else{el.textContent=target>=1000?target.toLocaleString('vi-VN'):target;delete el.dataset.running;}
+  }
+  requestAnimationFrame(step);
+}
+function animateCounters(){
+  document.querySelectorAll('.view.active .count-up').forEach(el=>countUp(el));
+}
+
+// ── BARS ──
+function animateBars(){
+  ['kbar-fill','prog-fill','lgfill'].forEach(cls=>{
+    document.querySelectorAll(`.view.active .${cls}[data-width]`).forEach(el=>{
+      el.style.width='0%';
+      setTimeout(()=>el.style.width=el.dataset.width,80);
+    });
+  });
+}
+
+// ── SVG LINE CHART ──
+function buildSVGLineChart(containerId, xlabsId, datasets, xlabels, opts={}){
+  const container=document.getElementById(containerId);
+  if(!container)return;
+
+  const W=container.offsetWidth||320;
+  const H=container.offsetHeight||100;
+  const padL=4,padR=4,padT=8,padB=4;
+  const chartW=W-padL-padR;
+  const chartH=H-padT-padB;
+
+  const allVals=datasets.flatMap(d=>d.values.filter(v=>v!==null));
+  if(!allVals.length)return;
+  const minV=Math.min(...allVals)*0.92;
+  const maxV=Math.max(...allVals)*1.05;
+
+  const toX=(i)=>padL+i/(xlabels.length-1)*chartW;
+  const toY=(v)=>padT+chartH-(v-minV)/(maxV-minV)*chartH;
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">`;
+
+  // grid lines
+  for(let i=0;i<4;i++){
+    const y=padT+i*(chartH/3);
+    svg+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(20,46,40,0.8)" stroke-width="1"/>`;
+  }
+
+  datasets.forEach((ds,di)=>{
+    const pts=ds.values.map((v,i)=>v!==null?[toX(i),toY(v)]:null).filter(Boolean);
+    if(pts.length<2)return;
+
+    // area fill
+    let areaPath=`M ${pts[0][0]} ${H-padB}`;
+    pts.forEach(([x,y])=>areaPath+=` L ${x} ${y}`);
+    areaPath+=` L ${pts[pts.length-1][0]} ${H-padB} Z`;
+    svg+=`<defs><linearGradient id="ag${di}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${ds.color}" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="${ds.color}" stop-opacity="0"/>
+    </linearGradient></defs>`;
+    svg+=`<path d="${areaPath}" fill="url(#ag${di})"/>`;
+
+    // smooth line using bezier
+    let linePath=`M ${pts[0][0]} ${pts[0][1]}`;
+    for(let i=1;i<pts.length;i++){
+      const [x0,y0]=pts[i-1];
+      const [x1,y1]=pts[i];
+      const cpx=(x0+x1)/2;
+      linePath+=` C ${cpx} ${y0}, ${cpx} ${y1}, ${x1} ${y1}`;
+    }
+
+    // estimate path length for animation
+    let pathLen=0;
+    for(let i=1;i<pts.length;i++){
+      const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];
+      pathLen+=Math.sqrt(dx*dx+dy*dy);
+    }
+    pathLen=Math.ceil(pathLen)+50;
+
+    const pathId=`p${di}${Math.random().toString(36).slice(2,6)}`;
+    svg+=`<path id="${pathId}" d="${linePath}" fill="none" stroke="${ds.color}" stroke-width="${ds.width||2}" stroke-linecap="round" stroke-linejoin="round" opacity="${ds.opacity||1}"/>`;
+
+    // draw length animation
+    svg+=`<style>
+      #${pathId}{stroke-dasharray:${pathLen};stroke-dashoffset:${pathLen};animation:dash${di}_${pathId} 1.4s cubic-bezier(.4,0,.2,1) ${ds.delay||0}s forwards;}
+      @keyframes dash${di}_${pathId}{to{stroke-dashoffset:0;}}
+    </style>`;
+
+    // dots for real data points
+    if(!ds.dashed){
+      pts.forEach(([x,y],i)=>{
+        const isLast=i===pts.length-1;
+        if(isLast){
+          svg+=`<circle cx="${x}" cy="${y}" r="4" fill="${ds.color}" opacity="0.9" style="animation:popIn .3s ease ${(ds.delay||0)+1.3}s both">
+            <animate attributeName="r" values="0;5;4" dur="0.4s" begin="${(ds.delay||0)+1.3}s" fill="freeze"/>
+          </circle>`;
+          svg+=`<circle cx="${x}" cy="${y}" r="8" fill="${ds.color}" opacity="0.15">
+            <animate attributeName="r" values="4;12;10" dur="1.5s" begin="${(ds.delay||0)+1.3}s" fill="freeze" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.15;0;0.15" dur="1.5s" begin="${(ds.delay||0)+1.3}s" fill="freeze" repeatCount="indefinite"/>
+          </circle>`;
+          // value label
+          if(ds.showValues){
+            const lbl=ds.values[ds.values.findIndex((_,idx)=>pts[i]===pts[pts.length-1])];
+            svg+=`<text x="${x+6}" y="${y-4}" fill="${ds.color}" font-size="8" font-family="IBM Plex Mono">${(ds.values[pts.length-1]||'').toLocaleString()}</text>`;
+          }
+        }
+      });
+    }
+  });
+
+  svg+=`</svg>`;
+  container.innerHTML=svg;
+
+  if(xlabsId){
+    const xl=document.getElementById(xlabsId);
+    if(xl) xl.innerHTML=xlabels.map(l=>`<span>${l}</span>`).join('');
+  }
+}
+
+const dayData={
+  labels:['06h','07h','08h','09h','10h','11h','12h','13h'],
+  sets:[
+    {values:[3060,3580,3900,2220,3930,3710,null,null],color:'#00e5a8',width:2.5,delay:0.2},
+    {values:[1820,1960,2100,2050,2140,1980,null,null],color:'#00d4ff',width:1.5,opacity:.7,delay:0.4},
+    {values:[3060,3200,3400,3200,3400,3600,3800,4000],color:'rgba(35,72,64,0.7)',width:1.5,dashed:true,delay:0}
+  ]
+};
+const weekData={
+  labels:['T3','T4','T5','T6','T7','CN','HN'],
+  sets:[
+    {values:[19200,20100,17500,18800,16200,15720,18420],color:'#00e5a8',width:2.5,delay:0.2},
+  ]
+};
+const monthData={
+  labels:['01','02','03','04','05','06','07','08','09','10','11'],
+  sets:[
+    {values:[18200,19800,17400,20100,18600,16200,19400,17800,15720,18420,null],color:'#00e5a8',width:2.5,delay:0.2},
+    {values:[20000,20000,20000,20000,20000,20000,20000,20000,20000,20000,20000],color:'rgba(35,72,64,0.6)',width:1.5,dashed:true,delay:0}
+  ]
+};
+
+function buildLineCharts(id){
+  // clear containers so charts animate fresh on each tab visit
+  const ids={
+    day:['day-line-chart','day-xlabs'],
+    week:['week-line-chart','week-xlabs'],
+    month:['month-line-chart','month-xlabs'],
+    summary:['sr-spark-chart','sr-spark-xlabs']
+  };
+  const clearIds=id&&ids[id]?ids[id]:Object.values(ids).flat();
+  clearIds.forEach(cid=>{const el=document.getElementById(cid);if(el)el.innerHTML='';});
+
+  if(id==='day'||!id){
+    buildSVGLineChart('day-line-chart','day-xlabs',dayData.sets,dayData.labels);
+  }
+  if(id==='week'){
+    buildSVGLineChart('week-line-chart','week-xlabs',weekData.sets,weekData.labels);
+  }
+  if(id==='month'){
+    buildSVGLineChart('month-line-chart','month-xlabs',monthData.sets,monthData.labels);
+  }
+  if(id==='summary'){
+    buildSVGLineChart('sr-spark-chart','sr-spark-xlabs',weekData.sets,weekData.labels);
+    animateSummaryScore();
+  }
+}
+
+function animateSummaryScore(){
+  const scoreEl=document.getElementById('sr-score-num');
+  const barEl=document.getElementById('sr-score-bar');
+  const noteEl=document.getElementById('sr-score-note');
+  if(!scoreEl)return;
+  // reset for re-animation
+  delete scoreEl.dataset.done;
+  if(barEl)barEl.style.width='0%';
+  if(noteEl)noteEl.textContent='Calculating...';
+  const target=72;
+  const duration=1600;
+  const start=performance.now();
+  function step(now){
+    const p=Math.min((now-start)/duration,1);
+    const ease=1-Math.pow(1-p,3);
+    const val=Math.floor(ease*target);
+    scoreEl.textContent=val;
+    if(p<1)requestAnimationFrame(step);
+    else{
+      scoreEl.textContent=target;
+      const noteKey='sr.score.note';
+      noteEl.textContent=LANGS[currentLang][noteKey]||LANGS.en[noteKey];
+    }
+  }
+  requestAnimationFrame(step);
+  setTimeout(()=>{if(barEl)barEl.style.width=target+'%';},200);
+
+  // update date stamp
+  const n=new Date();
+  const p=v=>String(v).padStart(2,'0');
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const ds=document.getElementById('sr-date');
+  const stamp=document.getElementById('sr-stamp');
+  if(ds) ds.textContent=p(n.getDate())+'/'+p(n.getMonth()+1)+'/'+n.getFullYear()+' · '+p(n.getHours())+':'+p(n.getMinutes())+' · '+(currentLang==='vi'?'Ca Sáng':'Morning Shift');
+  if(stamp) stamp.textContent=(currentLang==='vi'?'Tạo bởi':'Generated by')+' OpenClaw · LifesFood Intelligence · '+p(n.getDate())+'/'+p(n.getMonth()+1)+'/'+n.getFullYear();
+}
+
+// ── INIT ──
+setTimeout(()=>{
+  animateCounters();
+  animateBars();
+  buildLineCharts('summary');
+},2600);
+
+// ── ALERT ──
+function closeAlert(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.style.opacity='0';el.style.transform='translateY(-4px)';
+  el.style.transition='all .3s';
+  setTimeout(()=>el.remove(),300);
+}
+
+// ── CHECKLIST ──
+let chkDone=4,chkTotal=7;
+function updateChkCounter(){
+  const el=document.getElementById('chk-counter');
+  if(!el)return;
+  const doneWord = currentLang==='vi' ? 'xong' : 'done';
+  el.innerHTML=chkDone+' / '+chkTotal+' <span data-i18n="lbl.done">'+doneWord+'</span>';
+  el.className='badge '+(chkDone===chkTotal?'g':chkDone>=chkTotal*0.7?'a':'r');
+}
+function toggleChk(el){
+  const t=LANGS[currentLang];
+  if(el.classList.contains('done')){
+    el.classList.remove('done');
+    el.querySelector('.chk-box').textContent='';
+    const tag=el.querySelector('.chk-tag');
+    if(el.classList.contains('urg')){tag.textContent=t['lbl.urgent']||'Urgent';tag.className='chk-tag r';}
+    else if(el.classList.contains('warn')){tag.textContent=t['lbl.today']||'Today';tag.className='chk-tag a';}
+    else{tag.textContent=t['lbl.normal']||'Pending';tag.className='chk-tag b';}
+    chkDone=Math.max(0,chkDone-1);
+  }else{
+    el.classList.add('done');
+    el.querySelector('.chk-box').textContent='✓';
+    const tag=el.querySelector('.chk-tag');tag.textContent=t['lbl.done2']||'Done';tag.className='chk-tag g';
+    chkDone++;
+    showToast('✅ '+(currentLang==='vi'?'Hoàn thành':'Done')+': '+el.querySelector('.chk-main').textContent,'g');
+  }
+  updateChkCounter();
+}
+
+// ── OPENCLAW ──
+function runOC(){
+  const vi=currentLang==='vi';
+  showToast('🤖 '+(vi?'OpenClaw đang chạy tất cả task...':'OpenClaw running all tasks...'),'v');
+  setTimeout(()=>showToast('📊 '+(vi?'Đồng bộ KPI 4 dây chuyền xong':'KPI sync for 4 lines done'),'g'),900);
+  setTimeout(()=>showToast('📄 '+(vi?'Báo cáo PDF đã tạo':'PDF report generated'),'g'),1800);
+  setTimeout(()=>showToast('📱 '+(vi?'Đã gửi CEO & BGĐ qua Telegram':'Sent to CEO & Management via Telegram'),'g'),2700);
+  setTimeout(()=>showToast('📦 '+(vi?'Tiến độ đơn hàng đã cập nhật':'Order progress updated'),'g'),3500);
+}
+function fillCmd(txt){document.getElementById('oc-input').value=txt;}
+function sendOC(){
+  const v=document.getElementById('oc-input').value.trim();
+  if(!v)return;
+  const vi=currentLang==='vi';
+  showToast('⚡ '+(vi?'OpenClaw đang xử lý: ':'OpenClaw processing: ')+v.slice(0,36)+'...','v');
+  document.getElementById('oc-input').value='';
+  setTimeout(()=>showToast('✅ '+(vi?'Task hoàn thành! Xem console':'Task complete! See console'),'g'),2500);
+}
+
+// ── TOAST ──
+function showToast(msg,type='g'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3200);
+}
+</script>
+</body>
+</html>
